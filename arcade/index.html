@@ -6,17 +6,17 @@
   <title>Arcade · Zacito</title>
   <link rel="stylesheet" href="/styles.css">
 <!-- seo:start -->
-  <meta name="description" content="A tiny arcade by Zacito: tic tac toe against the computer and classic snake, with saved scores and high scores.">
+  <meta name="description" content="A tiny arcade by Zacito: tic tac toe against the computer, classic snake, and blackjack against the dealer, with saved scores and high scores.">
   <link rel="canonical" href="https://zacito.github.io/arcade/">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Arcade · Zacito">
-  <meta property="og:description" content="Tic tac toe and snake, with saved scores and high scores.">
+  <meta property="og:description" content="Tic tac toe, snake, and blackjack, with saved scores and high scores.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zacito.github.io/arcade/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Arcade · Zacito">
-  <meta name="twitter:description" content="Tic tac toe and snake, with saved scores and high scores.">
+  <meta name="twitter:description" content="Tic tac toe, snake, and blackjack, with saved scores and high scores.">
   <!-- seo:end -->
   <style>
     .game-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -45,6 +45,21 @@
     .dpad button { width:52px; height:52px; font-size:1.3rem; border:1px solid #111; background:#fff; border-radius:8px; cursor:pointer; }
     @media (pointer:coarse) { .dpad { display:block; } }
     .hidden { display:none; }
+    /* blackjack */
+    .bj-table { background:#0d5c34; border-radius:10px; padding:16px; margin:14px 0; }
+    .bj-hand-label { color:#cfe8d8; font-size:.85rem; letter-spacing:.06em; text-transform:uppercase; margin:0 0 6px; }
+    .bj-hand-label strong { color:#fff; }
+    .bj-cards { display:flex; gap:8px; flex-wrap:wrap; min-height:86px; margin:0 0 14px; }
+    .bj-cards:last-child { margin-bottom:0; }
+    .bj-card { width:60px; height:86px; background:#fff; border:1px solid #999; border-radius:6px; padding:5px 7px; font-weight:700; font-size:1.05rem; line-height:1.15; box-shadow:0 1px 3px rgba(0,0,0,.35); }
+    .bj-card.red { color:#c0272d; }
+    .bj-card.back { background:#111; border-color:#111; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+    .bj-card .suit { display:block; font-size:1.3rem; }
+    .chip-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+    .chip { border:2px dashed #fff; color:#fff; background:#185e87; width:52px; height:52px; border-radius:50%; font-weight:700; cursor:pointer; font-size:.9rem; }
+    .chip.c25 { background:#c0272d; } .chip.c50 { background:#111; } .chip.c100 { background:#7a3b8f; }
+    .chip[disabled] { opacity:.4; cursor:default; }
+    .bj-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
     /* tighter vertical rhythm (page-scoped) */
     body { line-height: 1.45; }
     main { padding: 34px 0 48px; }
@@ -67,12 +82,14 @@
         <nav class="category-menu" aria-label="Games">
           <a class="category-option" href="#/tic-tac-toe" data-game-link>Tic Tac Toe</a>
           <a class="category-option" href="#/snake" data-game-link>Snake</a>
+          <a class="category-option" href="#/blackjack" data-game-link>Blackjack</a>
         </nav>
       </section>
       <section class="ai-section">
         <div class="section-heading"><h2>High Scores</h2></div>
         <p class="score-line" id="hubTtt">Tic Tac Toe — no games yet.</p>
         <p class="score-line" id="hubSnake">Snake — no games yet.</p>
+        <p class="score-line" id="hubBj">Blackjack — no hands yet.</p>
         <p><button class="btn ghost small" id="resetAllBtn" type="button">Reset all scores</button></p>
       </section>
     </div>
@@ -115,6 +132,38 @@
       <h3>High scores</h3>
       <div id="snakeScores"></div>
     </div>
+
+    <!-- BLACKJACK -->
+    <div id="view-bj" class="hidden">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/">← Arcade</a></nav>
+      <div class="game-head"><h2 style="margin:0">Blackjack</h2></div>
+      <p class="score-line" id="bjBankLine"></p>
+      <p class="score-line">Blackjack pays 3:2 · Dealer stands on all 17s · Four-deck shoe</p>
+      <div class="bj-table">
+        <p class="bj-hand-label">Dealer <strong id="bjDealerTotal"></strong></p>
+        <div class="bj-cards" id="bjDealerCards"></div>
+        <p class="bj-hand-label">You <strong id="bjPlayerTotal"></strong></p>
+        <div class="bj-cards" id="bjPlayerCards"></div>
+      </div>
+      <p class="status" id="bjStatus">Pick a chip to bet, then deal.</p>
+      <div class="chip-row" id="bjChips" role="group" aria-label="Bet amount">
+        <button class="chip" type="button" data-bet="10">$10</button>
+        <button class="chip c25" type="button" data-bet="25">$25</button>
+        <button class="chip c50" type="button" data-bet="50">$50</button>
+        <button class="chip c100" type="button" data-bet="100">$100</button>
+      </div>
+      <p class="score-line" id="bjBetLine">Bet: <strong>$0</strong></p>
+      <div class="bj-actions">
+        <button class="btn" id="bjDealBtn" type="button" disabled>Deal</button>
+        <button class="btn" id="bjHitBtn" type="button" disabled>Hit</button>
+        <button class="btn" id="bjStandBtn" type="button" disabled>Stand</button>
+        <button class="btn ghost" id="bjDoubleBtn" type="button" disabled>Double</button>
+        <button class="btn ghost" id="bjClearBtn" type="button">Clear bet</button>
+      </div>
+      <p>
+        <button class="btn ghost small" id="bjResetBtn" type="button">Reset bankroll</button>
+      </p>
+    </div>
   </main>
 
   <footer>
@@ -139,13 +188,14 @@
   }
 
   /* ---------- router ---------- */
-  var views = { hub: document.getElementById("view-hub"), ttt: document.getElementById("view-ttt"), snake: document.getElementById("view-snake") };
+  var views = { hub: document.getElementById("view-hub"), ttt: document.getElementById("view-ttt"), snake: document.getElementById("view-snake"), bj: document.getElementById("view-bj") };
   function route() {
     var h = location.hash || "#/";
-    var name = h.indexOf("tic-tac-toe") !== -1 ? "ttt" : (h.indexOf("snake") !== -1 ? "snake" : "hub");
+    var name = h.indexOf("tic-tac-toe") !== -1 ? "ttt" : (h.indexOf("snake") !== -1 ? "snake" : (h.indexOf("blackjack") !== -1 ? "bj" : "hub"));
     views.hub.classList.toggle("hidden", name !== "hub");
     views.ttt.classList.toggle("hidden", name !== "ttt");
     views.snake.classList.toggle("hidden", name !== "snake");
+    views.bj.classList.toggle("hidden", name !== "bj");
     if (name === "hub") renderHub();
     if (name === "snake") renderSnakeScores();
     if (name !== "snake") snakeStop();
@@ -162,12 +212,18 @@
     document.getElementById("hubSnake").innerHTML = (s && s.length)
       ? "Snake — high score <strong>" + s[0].score + "</strong>"
       : "Snake — no games yet.";
+    var bj = loadJSON("arcade.bj.v1", null);
+    document.getElementById("hubBj").innerHTML = bj
+      ? "Blackjack — bankroll <strong>$" + bj.bankroll + "</strong> · " + bj.wins + " wins, " + bj.losses + " losses, " + bj.pushes + " pushes"
+      : "Blackjack — no hands yet.";
   }
   document.getElementById("resetAllBtn").addEventListener("click", function () {
     if (!confirm("Reset all arcade scores?")) return;
     localStorage.removeItem("arcade.ttt.v1");
     localStorage.removeItem("arcade.snake.v1");
-    ttt = freshTtt(); renderTttRecord(); renderHub();
+    localStorage.removeItem("arcade.bj.v1");
+    ttt = freshTtt(); renderTttRecord();
+    bjState = freshBj(); bjBet = 0; bjPhase = "bet"; paintBj(); renderHub();
   });
 
   /* ---------- tic tac toe ---------- */
@@ -421,6 +477,153 @@
   snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
   food = { x: 14, y: 10 }; score = 0;
   paintSnakeLine(); drawSnake();
+
+  /* ---------- blackjack ---------- */
+  var BJ_START_BANK = 1000;
+  function freshBj() { return { bankroll: BJ_START_BANK, wins: 0, losses: 0, pushes: 0 }; }
+  var bjState = loadJSON("arcade.bj.v1", null) || freshBj();
+  var bjShoe = [], bjPlayer = [], bjDealer = [], bjBet = 0, bjPhase = "bet", bjHoleHidden = true;
+  var bjStatus = document.getElementById("bjStatus");
+  var bjDealBtn = document.getElementById("bjDealBtn"), bjHitBtn = document.getElementById("bjHitBtn"),
+      bjStandBtn = document.getElementById("bjStandBtn"), bjDoubleBtn = document.getElementById("bjDoubleBtn"),
+      bjClearBtn = document.getElementById("bjClearBtn");
+  var SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  function newShoe() {
+    bjShoe = [];
+    for (var d = 0; d < 4; d++) for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++)
+      bjShoe.push({ rank: RANKS[r], suit: SUITS[s] });
+    for (var i = bjShoe.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = bjShoe[i]; bjShoe[i] = bjShoe[j]; bjShoe[j] = t;
+    }
+  }
+  function drawCard() { if (bjShoe.length < 52) newShoe(); return bjShoe.pop(); }
+  function handValue(hand) {
+    var total = 0, aces = 0;
+    for (var i = 0; i < hand.length; i++) {
+      var r = hand[i].rank;
+      if (r === "A") { aces++; total += 11; }
+      else if (r === "K" || r === "Q" || r === "J") total += 10;
+      else total += parseInt(r, 10);
+    }
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    return { total: total, soft: aces > 0 };
+  }
+  function isBlackjack(hand) { return hand.length === 2 && handValue(hand).total === 21; }
+  function cardHTML(card, faceDown) {
+    if (faceDown) return "<div class='bj-card back'>?</div>";
+    var red = card.suit === "♥" || card.suit === "♦";
+    return "<div class='bj-card" + (red ? " red" : "") + "'>" + card.rank + "<span class='suit'>" + card.suit + "</span></div>";
+  }
+  function totalLabel(hand, hideHole) {
+    if (!hand.length) return "";
+    if (hideHole) return "— " + handValue([hand[0]]).total + " showing";
+    var v = handValue(hand);
+    return "— " + (v.soft && v.total !== 21 ? "soft " : "") + v.total;
+  }
+  function paintBj() {
+    document.getElementById("bjBankLine").innerHTML =
+      "Bankroll — <strong>$" + bjState.bankroll + "</strong> · " + bjState.wins + " wins · " +
+      bjState.losses + " losses · " + bjState.pushes + " pushes";
+    document.getElementById("bjBetLine").innerHTML = "Bet: <strong>$" + bjBet + "</strong>";
+    var dc = "", pc = "", i;
+    for (i = 0; i < bjDealer.length; i++) dc += cardHTML(bjDealer[i], bjHoleHidden && i === 1);
+    for (i = 0; i < bjPlayer.length; i++) pc += cardHTML(bjPlayer[i], false);
+    document.getElementById("bjDealerCards").innerHTML = dc;
+    document.getElementById("bjPlayerCards").innerHTML = pc;
+    document.getElementById("bjDealerTotal").textContent = totalLabel(bjDealer, bjHoleHidden);
+    document.getElementById("bjPlayerTotal").textContent = bjPlayer.length ? totalLabel(bjPlayer, false) : "";
+    var inHand = bjPhase === "play";
+    bjDealBtn.disabled = bjPhase !== "bet" || bjBet <= 0;
+    bjDealBtn.textContent = bjPhase === "done" ? "Deal again" : "Deal";
+    if (bjPhase === "done") bjDealBtn.disabled = bjBet <= 0 || bjBet > bjState.bankroll;
+    bjHitBtn.disabled = !inHand;
+    bjStandBtn.disabled = !inHand;
+    bjDoubleBtn.disabled = !inHand || bjPlayer.length !== 2 || bjState.bankroll < bjBet;
+    bjClearBtn.disabled = bjPhase === "play" || bjBet <= 0;
+    var chips = document.querySelectorAll("#bjChips .chip");
+    for (i = 0; i < chips.length; i++)
+      chips[i].disabled = bjPhase === "play" || bjBet + parseInt(chips[i].getAttribute("data-bet"), 10) > bjState.bankroll;
+  }
+  function saveBj() { saveJSON("arcade.bj.v1", bjState); }
+  function settleBj(msg) {
+    bjPhase = "done"; bjHoleHidden = false;
+    saveBj(); paintBj();
+    bjStatus.textContent = msg;
+    if (bjState.bankroll <= 0 && bjBet <= 0)
+      bjStatus.textContent = msg + " You're out of chips — reset the bankroll to keep playing.";
+  }
+  function bjDeal() {
+    if (bjBet <= 0 || bjBet > bjState.bankroll) return;
+    if (bjPhase === "done") { /* bet stays placed for the re-deal */ }
+    bjState.bankroll -= bjBet;
+    bjPlayer = [drawCard(), drawCard()];
+    bjDealer = [drawCard(), drawCard()];
+    bjHoleHidden = true;
+    var pBj = isBlackjack(bjPlayer), dBj = isBlackjack(bjDealer);
+    if (pBj || dBj) {
+      if (pBj && dBj) { bjState.bankroll += bjBet; bjState.pushes++; settleBj("Both blackjack — push. Your bet is returned."); }
+      else if (pBj) { var win = bjBet + Math.floor(bjBet * 1.5); bjState.bankroll += win; bjState.wins++; settleBj("Blackjack! You win $" + Math.floor(bjBet * 1.5) + " (3:2)."); }
+      else { bjState.losses++; settleBj("Dealer has blackjack. You lose $" + bjBet + "."); }
+      return;
+    }
+    bjPhase = "play";
+    paintBj();
+    bjStatus.textContent = "Your move — hit, stand, or double.";
+  }
+  function bjFinishDealer() {
+    bjHoleHidden = false;
+    while (handValue(bjDealer).total < 17) bjDealer.push(drawCard());
+    var p = handValue(bjPlayer).total, d = handValue(bjDealer).total;
+    if (d > 21) { bjState.bankroll += bjBet * 2; bjState.wins++; settleBj("Dealer busts with " + d + ". You win $" + bjBet + "."); }
+    else if (p > d) { bjState.bankroll += bjBet * 2; bjState.wins++; settleBj("You win — " + p + " beats " + d + ". You win $" + bjBet + "."); }
+    else if (p < d) { bjState.losses++; settleBj("Dealer wins — " + d + " beats " + p + ". You lose $" + bjBet + "."); }
+    else { bjState.bankroll += bjBet; bjState.pushes++; settleBj("Push at " + p + " — your bet is returned."); }
+  }
+  bjDealBtn.addEventListener("click", function () {
+    if (bjPhase === "done") { bjPlayer = []; bjDealer = []; bjPhase = "bet"; }
+    bjDeal();
+  });
+  bjHitBtn.addEventListener("click", function () {
+    if (bjPhase !== "play") return;
+    bjPlayer.push(drawCard());
+    var v = handValue(bjPlayer).total;
+    if (v > 21) { bjState.losses++; settleBj("Bust with " + v + ". You lose $" + bjBet + "."); }
+    else if (v === 21) { bjFinishDealer(); }
+    else { paintBj(); bjStatus.textContent = "You have " + v + " — hit or stand?"; }
+  });
+  bjStandBtn.addEventListener("click", function () { if (bjPhase === "play") bjFinishDealer(); });
+  bjDoubleBtn.addEventListener("click", function () {
+    if (bjPhase !== "play" || bjPlayer.length !== 2 || bjState.bankroll < bjBet) return;
+    bjState.bankroll -= bjBet; bjBet *= 2;
+    bjPlayer.push(drawCard());
+    var v = handValue(bjPlayer).total;
+    if (v > 21) { bjState.losses++; settleBj("Bust with " + v + " on the double. You lose $" + bjBet + "."); }
+    else bjFinishDealer();
+  });
+  bjClearBtn.addEventListener("click", function () {
+    if (bjPhase === "play") return;
+    bjBet = 0; bjPhase = "bet"; bjPlayer = []; bjDealer = []; bjHoleHidden = true;
+    paintBj(); bjStatus.textContent = "Pick a chip to bet, then deal.";
+  });
+  var chipBtns = document.querySelectorAll("#bjChips .chip");
+  for (var c = 0; c < chipBtns.length; c++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        if (bjPhase === "play") return;
+        if (bjPhase === "done") { bjPlayer = []; bjDealer = []; bjPhase = "bet"; }
+        var amt = parseInt(btn.getAttribute("data-bet"), 10);
+        if (bjBet + amt <= bjState.bankroll) { bjBet += amt; paintBj(); bjStatus.textContent = "Bet is $" + bjBet + " — deal when ready."; }
+      });
+    })(chipBtns[c]);
+  }
+  document.getElementById("bjResetBtn").addEventListener("click", function () {
+    if (bjPhase === "play") return;
+    if (!confirm("Reset your blackjack bankroll to $1,000 and clear your record?")) return;
+    bjState = freshBj(); bjBet = 0; bjPhase = "bet"; bjPlayer = []; bjDealer = []; bjHoleHidden = true;
+    saveBj(); paintBj(); bjStatus.textContent = "Fresh bankroll — pick a chip to bet, then deal.";
+  });
+  newShoe();
+  paintBj();
 
   route();
 })();
