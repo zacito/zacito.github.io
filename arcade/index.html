@@ -26,44 +26,56 @@
     .btn.ghost { background:#fff; color:#111; }
     .btn.small { padding:5px 12px; font-size:.85rem; }
     .btn[disabled] { opacity:.4; cursor:default; }
-    .diff-row { display:flex; gap:8px; margin:10px 0 4px; }
+    .diff-row { display:flex; gap:8px; margin:10px 0 4px; justify-content:center; }
     .diff-row .btn.active { background:#fff; color:#111; box-shadow:inset 0 0 0 2px #111; }
     /* tic tac toe */
-    .ttt-board { display:grid; grid-template-columns:repeat(3, 96px); gap:6px; margin:16px 0; }
-    .ttt-cell { width:96px; height:96px; font-size:2.6rem; font-family:Arial, Helvetica, sans-serif; background:#fff; border:2px solid #111; border-radius:8px; cursor:pointer; line-height:1; }
+    .ttt-board { display:grid; grid-template-columns:repeat(3, min(96px, 27vw)); gap:6px; margin:12px auto; justify-content:center; }
+    .ttt-cell { width:100%; height:auto; aspect-ratio:1; font-size:2.4rem; font-family:Arial, Helvetica, sans-serif; background:#fff; border:2px solid #111; border-radius:8px; cursor:pointer; line-height:1; }
     .ttt-cell.win { background:#111; color:#fff; }
     .ttt-cell[disabled] { cursor:default; }
     .status { min-height:1.4em; font-size:1.05rem; margin:8px 0; }
-    table.scores { border-collapse:collapse; margin:10px 0; }
+    table.scores { border-collapse:collapse; margin:10px auto; }
     table.scores th, table.scores td { border:1px solid #ccc; padding:5px 14px; text-align:left; font-size:.95rem; }
     table.scores th { background:#f4f4f4; }
     /* snake */
-    .snake-wrap { margin:14px 0; }
-    #snakeCanvas { background:#111; border-radius:8px; width:400px; height:400px; max-width:100%; aspect-ratio:1; touch-action:none; display:block; }
-    .dpad { display:none; margin-top:12px; width:168px; }
+    .snake-wrap { margin:10px 0; text-align:center; }
+    #snakeCanvas { background:#111; border-radius:8px; width:min(400px, 100%, 44vh); height:auto; aspect-ratio:1; touch-action:none; display:block; margin:0 auto; }
+    .dpad { display:none; margin:10px auto 0; width:168px; }
     .dpad .row { display:flex; justify-content:center; gap:8px; margin-bottom:8px; }
     .dpad button { width:52px; height:52px; font-size:1.3rem; border:1px solid #111; background:#fff; border-radius:8px; cursor:pointer; }
     @media (pointer:coarse) { .dpad { display:block; } }
     .hidden { display:none; }
     /* blackjack */
-    .bj-table { background:#0d5c34; border-radius:10px; padding:16px; margin:14px 0; }
+    .bj-table { background:#0d5c34; border-radius:10px; padding:12px; margin:10px auto; max-width:560px; }
     .bj-hand-label { color:#cfe8d8; font-size:.85rem; letter-spacing:.06em; text-transform:uppercase; margin:0 0 6px; }
     .bj-hand-label strong { color:#fff; }
-    .bj-cards { display:flex; gap:8px; flex-wrap:wrap; min-height:86px; margin:0 0 14px; }
+    .bj-cards { display:flex; gap:8px; flex-wrap:wrap; min-height:80px; margin:0 0 10px; }
     .bj-cards:last-child { margin-bottom:0; }
-    .bj-card { width:60px; height:86px; background:#fff; border:1px solid #999; border-radius:6px; padding:5px 7px; font-weight:700; font-size:1.05rem; line-height:1.15; box-shadow:0 1px 3px rgba(0,0,0,.35); }
+    .bj-card { width:56px; height:80px; background:#fff; border:1px solid #999; border-radius:6px; padding:5px 7px; font-weight:700; font-size:1.05rem; line-height:1.15; box-shadow:0 1px 3px rgba(0,0,0,.35); }
     .bj-card.red { color:#c0272d; }
     .bj-card.back { background:#111; border-color:#111; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
     .bj-card .suit { display:block; font-size:1.3rem; }
-    .chip-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+    .chip-row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; justify-content:center; }
     .chip { border:2px dashed #fff; color:#fff; background:#185e87; width:52px; height:52px; border-radius:50%; font-weight:700; cursor:pointer; font-size:.9rem; }
     .chip.c25 { background:#c0272d; } .chip.c50 { background:#111; } .chip.c100 { background:#7a3b8f; }
     .chip[disabled] { opacity:.4; cursor:default; }
-    .bj-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
-    /* tighter vertical rhythm (page-scoped) */
+    .bj-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; justify-content:center; }
+    /* tight layout (page-scoped): game first, controls centered under it */
     body { line-height: 1.45; }
-    main { padding: 34px 0 48px; }
-    .breadcrumbs { margin-bottom: 30px; }
+    main { padding: 14px 0 32px; }
+    .breadcrumbs { margin-bottom: 10px; font-size: 1rem; }
+    .site-header.slim { min-height: 54px; }
+    .site-header.slim .brand { font-size: 1.4rem; }
+    h1 { font-size: 1.9rem; margin: 0 0 14px; }
+    body.in-game .page-head { display: none; }
+    .ai-section { margin-bottom: 24px; }
+    .game-view .breadcrumbs { margin-bottom: 6px; }
+    .game-head { justify-content: center; }
+    .game-head h2 { font-size: 1.45rem; }
+    .game-view .score-line { text-align: center; margin: 4px 0 8px; }
+    .game-view .status { text-align: center; margin: 6px 0; }
+    .game-view h3 { text-align: center; }
+    .btn-row { text-align: center; }
   </style>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c9e7dfdcd4447d884dca0ebc4040180"}'></script>
 </head>
@@ -73,8 +85,10 @@
   </header>
 
   <main>
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">← Home</a></nav>
-    <h1>Arcade</h1>
+    <div class="page-head">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">← Home</a></nav>
+      <h1>Arcade</h1>
+    </div>
 
     <!-- HUB -->
     <div id="view-hub">
@@ -96,7 +110,7 @@
     </div>
 
     <!-- TIC TAC TOE -->
-    <div id="view-ttt" class="hidden">
+    <div id="view-ttt" class="hidden game-view">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/">← Arcade</a></nav>
       <div class="game-head"><h2 style="margin:0">Tic Tac Toe</h2></div>
       <p class="score-line" id="tttRecord"></p>
@@ -107,14 +121,14 @@
       </div>
       <p class="status" id="tttStatus">Your move — you are X.</p>
       <div class="ttt-board" id="tttBoard"></div>
-      <p>
+      <p class="btn-row">
         <button class="btn" id="tttNewBtn" type="button">New game</button>
         <button class="btn ghost" id="tttResetBtn" type="button">Reset record</button>
       </p>
     </div>
 
     <!-- SNAKE -->
-    <div id="view-snake" class="hidden">
+    <div id="view-snake" class="hidden game-view">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/">← Arcade</a></nav>
       <div class="game-head"><h2 style="margin:0">Snake</h2></div>
       <p class="score-line" id="snakeScoreLine">Score: <strong>0</strong> · Best: <strong>0</strong></p>
@@ -126,7 +140,7 @@
         </div>
       </div>
       <p class="status" id="snakeStatus">Press Start, then steer with the arrow keys, WASD, swipe, or the pad.</p>
-      <p>
+      <p class="btn-row">
         <button class="btn" id="snakeStartBtn" type="button">Start</button>
         <button class="btn ghost" id="snakeResetBtn" type="button">Reset high scores</button>
       </p>
@@ -135,7 +149,7 @@
     </div>
 
     <!-- BLACKJACK -->
-    <div id="view-bj" class="hidden">
+    <div id="view-bj" class="hidden game-view">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/">← Arcade</a></nav>
       <div class="game-head"><h2 style="margin:0">Blackjack</h2></div>
       <p class="score-line" id="bjBankLine"></p>
@@ -161,7 +175,7 @@
         <button class="btn ghost" id="bjDoubleBtn" type="button" disabled>Double</button>
         <button class="btn ghost" id="bjClearBtn" type="button">Clear bet</button>
       </div>
-      <p>
+      <p class="btn-row">
         <button class="btn ghost small" id="bjResetBtn" type="button">Reset bankroll</button>
       </p>
     </div>
@@ -169,10 +183,6 @@
 
   <footer>
     <span>Zacito</span>
-    <nav class="footer-nav" aria-label="Projects">
-      <a href="/coder/">Coder</a>
-      <a href="/shows/">Shows</a>
-    </nav>
   </footer>
 
 <script>
@@ -197,6 +207,7 @@
     views.ttt.classList.toggle("hidden", name !== "ttt");
     views.snake.classList.toggle("hidden", name !== "snake");
     views.bj.classList.toggle("hidden", name !== "bj");
+    document.body.classList.toggle("in-game", name !== "hub");
     if (name === "hub") renderHub();
     if (name === "snake") renderSnakeScores();
     if (name !== "snake") snakeStop();
