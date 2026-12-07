@@ -7,7 +7,7 @@
   // On the static github.io mirror there is no local API, so talk to the
   // Worker backend cross-origin (it allows CORS from zacito.github.io).
   const API_BASE = location.hostname === "zacito.github.io"
-    ? "https://zacito-portfolio.rkp273.workers.dev"
+    ? "https://zacito-portfolio.y8j3k9.workers.dev"
     : "";
   const api = path => `${API_BASE}${path}`;
   let posts = [];
