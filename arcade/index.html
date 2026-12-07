@@ -6,17 +6,17 @@
   <title>Arcade · Zacito</title>
   <link rel="stylesheet" href="/styles.css">
 <!-- seo:start -->
-  <meta name="description" content="A tiny arcade by Zacito: tic tac toe against the computer, classic snake, and blackjack against the dealer, with saved scores and high scores.">
+  <meta name="description" content="A tiny arcade by Zacito: tic tac toe against the computer, classic snake, blackjack against the dealer, and minesweeper, with saved scores and high scores.">
   <link rel="canonical" href="https://zacito.github.io/arcade/">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Arcade · Zacito">
-  <meta property="og:description" content="Tic tac toe, snake, and blackjack, with saved scores and high scores.">
+  <meta property="og:description" content="Tic tac toe, snake, blackjack, and minesweeper, with saved scores and high scores.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zacito.github.io/arcade/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Arcade · Zacito">
-  <meta name="twitter:description" content="Tic tac toe, snake, and blackjack, with saved scores and high scores.">
+  <meta name="twitter:description" content="Tic tac toe, snake, blackjack, and minesweeper, with saved scores and high scores.">
   <!-- seo:end -->
   <style>
     .game-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -60,6 +60,16 @@
     .chip.c25 { background:#c0272d; } .chip.c50 { background:#111; } .chip.c100 { background:#7a3b8f; }
     .chip[disabled] { opacity:.4; cursor:default; }
     .bj-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; justify-content:center; }
+    /* minesweeper */
+    .ms-board { display:grid; grid-template-columns:repeat(9, min(38px, 9.8vw)); gap:3px; margin:12px auto; justify-content:center; }
+    .ms-cell { width:100%; height:auto; aspect-ratio:1; font-family:Arial, Helvetica, sans-serif; font-size:1rem; font-weight:700; border:2px solid #111; border-radius:4px; background:#fff; cursor:pointer; padding:0; line-height:1; }
+    .ms-cell.open { background:#eee; border-color:#bbb; cursor:default; }
+    .ms-cell.mine { background:#c0272d; border-color:#c0272d; color:#fff; }
+    .ms-cell.flag { color:#c0272d; }
+    .ms-cell.n1 { color:#185e87; } .ms-cell.n2 { color:#1a7f37; } .ms-cell.n3 { color:#c0272d; }
+    .ms-cell.n4 { color:#43307a; } .ms-cell.n5 { color:#8f2d2d; } .ms-cell.n6 { color:#188878; }
+    .ms-cell.n7 { color:#111; } .ms-cell.n8 { color:#666; }
+    #msFlagBtn.active { background:#fff; color:#111; box-shadow:inset 0 0 0 2px #111; }
     /* tight layout (page-scoped): game first, controls centered under it */
     body { line-height: 1.45; }
     main { padding: 14px 0 32px; }
@@ -98,6 +108,7 @@
           <a class="category-option" href="#/tic-tac-toe" data-game-link>Tic Tac Toe</a>
           <a class="category-option" href="#/snake" data-game-link>Snake</a>
           <a class="category-option" href="#/blackjack" data-game-link>Blackjack</a>
+          <a class="category-option" href="#/minesweeper" data-game-link>Minesweeper</a>
         </nav>
       </section>
       <section class="ai-section">
@@ -105,6 +116,7 @@
         <p class="score-line" id="hubTtt">Tic Tac Toe — no games yet.</p>
         <p class="score-line" id="hubSnake">Snake — no games yet.</p>
         <p class="score-line" id="hubBj">Blackjack — no hands yet.</p>
+        <p class="score-line" id="hubMs">Minesweeper — no games yet.</p>
         <p><button class="btn ghost small" id="resetAllBtn" type="button">Reset all scores</button></p>
       </section>
     </div>
@@ -179,6 +191,22 @@
         <button class="btn ghost small" id="bjResetBtn" type="button">Reset bankroll</button>
       </p>
     </div>
+
+    <!-- MINESWEEPER -->
+    <div id="view-ms" class="hidden game-view">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/">← Arcade</a></nav>
+      <div class="game-head"><h2 style="margin:0">Minesweeper</h2></div>
+      <p class="score-line" id="msLine">Mines left: <strong>10</strong> · Time: <strong>0s</strong></p>
+      <p class="score-line" id="msRecord"></p>
+      <div class="ms-board" id="msBoard"></div>
+      <p class="status" id="msStatus">Tap a square to start. First tap is always safe.</p>
+      <p class="btn-row">
+        <button class="btn" id="msNewBtn" type="button">New game</button>
+        <button class="btn ghost" id="msFlagBtn" type="button">Flag: Off</button>
+        <button class="btn ghost" id="msResetBtn" type="button">Reset stats</button>
+      </p>
+      <p class="score-line">Tap to reveal. Flag mode, right-click, or long-press marks a mine.</p>
+    </div>
   </main>
 
   <footer>
@@ -199,14 +227,15 @@
   }
 
   /* ---------- router ---------- */
-  var views = { hub: document.getElementById("view-hub"), ttt: document.getElementById("view-ttt"), snake: document.getElementById("view-snake"), bj: document.getElementById("view-bj") };
+  var views = { hub: document.getElementById("view-hub"), ttt: document.getElementById("view-ttt"), snake: document.getElementById("view-snake"), bj: document.getElementById("view-bj"), ms: document.getElementById("view-ms") };
   function route() {
     var h = location.hash || "#/";
-    var name = h.indexOf("tic-tac-toe") !== -1 ? "ttt" : (h.indexOf("snake") !== -1 ? "snake" : (h.indexOf("blackjack") !== -1 ? "bj" : "hub"));
+    var name = h.indexOf("tic-tac-toe") !== -1 ? "ttt" : (h.indexOf("snake") !== -1 ? "snake" : (h.indexOf("minesweeper") !== -1 ? "ms" : (h.indexOf("blackjack") !== -1 ? "bj" : "hub")));
     views.hub.classList.toggle("hidden", name !== "hub");
     views.ttt.classList.toggle("hidden", name !== "ttt");
     views.snake.classList.toggle("hidden", name !== "snake");
     views.bj.classList.toggle("hidden", name !== "bj");
+    views.ms.classList.toggle("hidden", name !== "ms");
     document.body.classList.toggle("in-game", name !== "hub");
     if (name === "hub") renderHub();
     if (name === "snake") renderSnakeScores();
@@ -228,14 +257,20 @@
     document.getElementById("hubBj").innerHTML = bj
       ? "Blackjack — bankroll <strong>$" + bj.bankroll + "</strong> · " + bj.wins + " wins, " + bj.losses + " losses, " + bj.pushes + " pushes"
       : "Blackjack — no hands yet.";
+    var ms = loadJSON("arcade.ms.v1", null);
+    document.getElementById("hubMs").innerHTML = (ms && ms.played)
+      ? "Minesweeper — <strong>" + ms.wins + " wins</strong> in " + ms.played + " games" + (ms.best != null ? " · best time <strong>" + ms.best + "s</strong>" : "")
+      : "Minesweeper — no games yet.";
   }
   document.getElementById("resetAllBtn").addEventListener("click", function () {
     if (!confirm("Reset all arcade scores?")) return;
     localStorage.removeItem("arcade.ttt.v1");
     localStorage.removeItem("arcade.snake.v1");
     localStorage.removeItem("arcade.bj.v1");
+    localStorage.removeItem("arcade.ms.v1");
     ttt = freshTtt(); renderTttRecord();
-    bjState = freshBj(); bjBet = 0; bjPhase = "bet"; paintBj(); renderHub();
+    bjState = freshBj(); bjBet = 0; bjPhase = "bet"; paintBj();
+    msStats = freshMsStats(); newMsGame(); renderHub();
   });
 
   /* ---------- tic tac toe ---------- */
@@ -636,6 +671,137 @@
   });
   newShoe();
   paintBj();
+
+  /* ---------- minesweeper ---------- */
+  var MS_N = 9, MS_MINES = 10, MS_CELLS = MS_N * MS_N;
+  function freshMsStats() { return { played: 0, wins: 0, best: null }; }
+  var msStats = loadJSON("arcade.ms.v1", null) || freshMsStats();
+  var msCells = [], msMines = [], msStarted = false, msOver = false, msRevealed = 0, msFlags = 0, msTime = 0, msTimer = null, msFlagMode = false;
+  var msStatus = document.getElementById("msStatus");
+  var msLine = document.getElementById("msLine");
+  var msCellEls = [];
+  for (var mi = 0; mi < MS_CELLS; mi++) {
+    var mb = document.createElement("button");
+    mb.type = "button"; mb.className = "ms-cell"; mb.setAttribute("aria-label", "Square " + (mi + 1));
+    (function (idx) {
+      mb.addEventListener("click", function () { msTap(idx); });
+      mb.addEventListener("contextmenu", function (e) { e.preventDefault(); msFlag(idx); });
+    })(mi);
+    document.getElementById("msBoard").appendChild(mb); msCellEls.push(mb);
+  }
+  function msNeighbors(idx) {
+    var r = Math.floor(idx / MS_N), c = idx % MS_N, out = [];
+    for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      var nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < MS_N && nc >= 0 && nc < MS_N) out.push(nr * MS_N + nc);
+    }
+    return out;
+  }
+  function msCount(idx) { var n = 0, nb = msNeighbors(idx); for (var i = 0; i < nb.length; i++) if (msMines[nb[i]]) n++; return n; }
+  function saveMsStats() { saveJSON("arcade.ms.v1", msStats); }
+  function paintMsLine() {
+    msLine.innerHTML = "Mines left: <strong>" + (MS_MINES - msFlags) + "</strong> · Time: <strong>" + msTime + "s</strong>";
+    document.getElementById("msRecord").innerHTML = msStats.played
+      ? "Games: <strong>" + msStats.played + "</strong> · Wins: <strong>" + msStats.wins + "</strong>" + (msStats.best != null ? " · Best time: <strong>" + msStats.best + "s</strong>" : "")
+      : "No games yet.";
+  }
+  function paintMs() {
+    for (var i = 0; i < MS_CELLS; i++) {
+      var cell = msCells[i], el = msCellEls[i];
+      el.className = "ms-cell"; el.textContent = "";
+      if (cell.revealed) {
+        el.classList.add("open");
+        if (cell.mine) { el.classList.add("mine"); el.textContent = "\u2738"; }
+        else if (cell.count > 0) { el.classList.add("n" + cell.count); el.textContent = cell.count; }
+      } else if (msOver && cell.mine && !cell.flagged) {
+        el.classList.add("mine"); el.textContent = "\u2738";
+      } else if (msOver && cell.flagged && !cell.mine) {
+        el.classList.add("flag"); el.textContent = "\u2717";
+      } else if (cell.flagged) {
+        el.classList.add("flag"); el.textContent = "\u2691";
+      }
+      el.disabled = msOver || cell.revealed;
+    }
+    paintMsLine();
+  }
+  function msStopTimer() { if (msTimer) { clearInterval(msTimer); msTimer = null; } }
+  function newMsGame() {
+    msStopTimer();
+    msCells = []; msMines = [];
+    for (var i = 0; i < MS_CELLS; i++) { msCells.push({ mine: false, revealed: false, flagged: false, count: 0 }); msMines.push(false); }
+    msStarted = false; msOver = false; msRevealed = 0; msFlags = 0; msTime = 0;
+    msStatus.textContent = "Tap a square to start. First tap is always safe.";
+    paintMs();
+  }
+  function msPlaceMines(safeIdx) {
+    var banned = {}; banned[safeIdx] = true;
+    var nb = msNeighbors(safeIdx);
+    for (var i = 0; i < nb.length; i++) banned[nb[i]] = true;
+    var placed = 0;
+    while (placed < MS_MINES) {
+      var j = Math.floor(Math.random() * MS_CELLS);
+      if (banned[j] || msMines[j]) continue;
+      msMines[j] = true; msCells[j].mine = true; placed++;
+    }
+    for (var k = 0; k < MS_CELLS; k++) msCells[k].count = msCount(k);
+  }
+  function msEnd(win) {
+    msOver = true; msStopTimer();
+    msStats.played++;
+    if (win) {
+      msStats.wins++;
+      if (msStats.best == null || msTime < msStats.best) msStats.best = msTime;
+      msStatus.textContent = "You cleared the board in " + msTime + "s!";
+    } else {
+      msStatus.textContent = "Boom — you hit a mine. Tap New game to try again.";
+    }
+    saveMsStats(); paintMs();
+  }
+  function msReveal(idx) {
+    var stack = [idx];
+    while (stack.length) {
+      var i = stack.pop(), cell = msCells[i];
+      if (cell.revealed || cell.flagged) continue;
+      cell.revealed = true; msRevealed++;
+      if (cell.count === 0 && !cell.mine) {
+        var nb = msNeighbors(i);
+        for (var j = 0; j < nb.length; j++) if (!msCells[nb[j]].revealed) stack.push(nb[j]);
+      }
+    }
+  }
+  function msTap(idx) {
+    if (msOver || msCells[idx].revealed) return;
+    if (msFlagMode) { msFlag(idx); return; }
+    if (msCells[idx].flagged) return;
+    if (!msStarted) {
+      msPlaceMines(idx); msStarted = true;
+      msTimer = setInterval(function () { msTime++; paintMsLine(); }, 1000);
+    }
+    if (msCells[idx].mine) { msCells[idx].revealed = true; msEnd(false); return; }
+    msReveal(idx);
+    if (msRevealed === MS_CELLS - MS_MINES) { msEnd(true); return; }
+    msStatus.textContent = "Keep going — " + (MS_CELLS - MS_MINES - msRevealed) + " safe squares left.";
+    paintMs();
+  }
+  function msFlag(idx) {
+    if (msOver || msCells[idx].revealed) return;
+    msCells[idx].flagged = !msCells[idx].flagged;
+    msFlags += msCells[idx].flagged ? 1 : -1;
+    paintMs();
+  }
+  document.getElementById("msNewBtn").addEventListener("click", newMsGame);
+  var msFlagBtn = document.getElementById("msFlagBtn");
+  msFlagBtn.addEventListener("click", function () {
+    msFlagMode = !msFlagMode;
+    msFlagBtn.textContent = msFlagMode ? "Flag: On" : "Flag: Off";
+    msFlagBtn.classList.toggle("active", msFlagMode);
+  });
+  document.getElementById("msResetBtn").addEventListener("click", function () {
+    if (!confirm("Reset your minesweeper stats?")) return;
+    msStats = freshMsStats(); saveMsStats(); newMsGame(); renderHub();
+  });
+  newMsGame();
 
   route();
 })();
