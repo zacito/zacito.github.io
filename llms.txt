@@ -11,9 +11,7 @@
 - [Muse](https://zacito.github.io/ai/muse/): A plain-language guide to Muse, Meta's personal AI agent — what it is, what it can do, the Muse Spark and Muse Wonder models, how to get it, and where its unofficial user communities (Discord, Facebook) live. Also published as schema.org Article and FAQPage structured data in the page.
 - [Muse User Guide](https://zacito.github.io/ai/muse/guide/): A practical guide to using Muse — main chat vs side chats, memory, goals, scheduled tasks, connectors, voice, browsing and buying safely, approvals, privacy, and best practices for asking well.
 - [Blog](https://zacito.github.io/blog/): Blog by Zacito.
-- [Coder](https://zacito.github.io/coder/): Browser code playground — write HTML, CSS, and JavaScript and see the result live.
 - [NFL](https://zacito.github.io/nfl/): NFL links — fantasy football, scores, standings, and depth charts.
-- [Shows](https://zacito.github.io/shows/): Fall TV show tracker.
 
 ## Creative profiles
 
