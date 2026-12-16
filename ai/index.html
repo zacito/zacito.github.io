@@ -106,6 +106,12 @@
         { "@type": "ListItem", "position": 7, "name": "Recraft", "url": "https://www.recraft.ai" },
         { "@type": "ListItem", "position": 8, "name": "Leonardo", "url": "https://leonardo.ai" }
       ]},
+      { "@type": "ItemList", "name": "AI tools for insurance", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Bindly", "url": "https://bindly.insure" },
+        { "@type": "ListItem", "position": 2, "name": "Cooper", "url": "https://www.askcooper.ai" },
+        { "@type": "ListItem", "position": 3, "name": "CopyCat", "url": "https://www.runcopycat.com" },
+        { "@type": "ListItem", "position": 4, "name": "Decla", "url": "https://decla.com" }
+      ]},
       { "@type": "WebSite", "name": "Hugging Face", "url": "https://huggingface.co" },
       { "@type": "WebSite", "name": "OpenRouter", "url": "https://openrouter.ai" },
       { "@type": "WebSite", "name": "The Neuron", "url": "https://www.theneurondaily.com/" },
@@ -169,6 +175,11 @@
     </section>
 
     <section class="ai-section">
+      <div class="section-heading"><h2>Insurance</h2></div>
+      <nav class="category-menu" id="group-insurance" aria-label="AI tools for insurance"></nav>
+    </section>
+
+    <section class="ai-section">
       <div class="section-heading"><h2>Platforms</h2></div>
       <nav class="category-menu" aria-label="AI platforms">
         <a class="category-option" href="https://huggingface.co" target="_blank" rel="noopener">Hugging Face</a>
@@ -225,7 +236,7 @@
       if (!data.articles.length) list.appendChild(el("div", "loading-note", "No articles yet — check back tomorrow."));
 
       // Groups, sorted by mentions
-      ["general", "agentic", "audio", "video", "images"].forEach(function (group) {
+      ["general", "agentic", "audio", "video", "images", "insurance"].forEach(function (group) {
         var nav = document.getElementById("group-" + group);
         var entries = data.entries.filter(function (e) { return e.group === group; });
         entries.sort(function (a, b) {
