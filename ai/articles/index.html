@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Articles · Zacito</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="alternate" type="application/rss+xml" title="AI Articles · Zacito" href="https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles.xml">
+  <style>
+    body { line-height: 1.45; }
+    main { padding: 34px 0 48px; }
+    .breadcrumbs { margin-bottom: 30px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+    .filter-btn {
+      border: 1px solid var(--line); border-radius: 3px; background: var(--paper);
+      padding: 7px 12px; font-weight: 700; font-size: .9rem; cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--ink); }
+    .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .article-list { border-top: 1px solid var(--line); margin-top: 14px; }
+    .article-row { display: block; padding: 12px 2px; border-bottom: 1px solid var(--line); text-decoration: none; }
+    .article-row:hover .article-title { color: var(--accent); text-decoration: underline; }
+    .article-meta { color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .article-title { font-weight: 700; font-size: 1.05rem; line-height: 1.3; margin-top: 2px; }
+    .article-summary { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+    .updated-note { color: var(--muted); font-size: .85rem; margin-top: 16px; }
+    .loading-note { color: var(--muted); padding: 12px 2px; }
+  </style>
+<!-- seo:start -->
+  <meta name="description" content="Daily AI articles collected by Zacito: the latest issues of TLDR AI, The Neuron, and The Rundown AI in one list, newest first, updated every day. Also available as RSS.">
+  <link rel="canonical" href="https://zacito.github.io/ai/articles/">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="AI Articles · Zacito">
+  <meta property="og:description" content="Daily AI newsletter issues from TLDR AI, The Neuron, and The Rundown AI in one list, newest first, updated every day.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zacito.github.io/ai/articles/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AI Articles · Zacito">
+  <meta name="twitter:description" content="Daily AI newsletter issues from TLDR AI, The Neuron, and The Rundown AI in one list, newest first, updated every day.">
+  <!-- seo:end -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "AI Articles · Zacito",
+    "url": "https://zacito.github.io/ai/articles/",
+    "description": "Daily AI newsletter issues from TLDR AI, The Neuron, and The Rundown AI, newest first, updated every day.",
+    "isPartOf": { "@type": "CollectionPage", "name": "AI · Zacito", "url": "https://zacito.github.io/ai/" },
+    "about": [
+      { "@type": "WebSite", "name": "TLDR AI", "url": "https://tldr.tech/ai/archives" },
+      { "@type": "WebSite", "name": "The Neuron", "url": "https://www.theneurondaily.com/" },
+      { "@type": "WebSite", "name": "The Rundown AI", "url": "https://www.therundown.ai/" }
+    ]
+  }
+  </script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c9e7dfdcd4447d884dca0ebc4040180"}'></script>
+</head>
+<body>
+  <header class="site-header slim">
+    <a class="brand" href="/" aria-label="Zacito home">Zacito</a>
+  </header>
+
+  <main>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/ai/">← AI</a></nav>
+    <h1>AI Articles</h1>
+    <p class="description">Daily issues from TLDR AI, The Neuron, and The Rundown AI, newest first.</p>
+
+    <div class="filter-row" role="group" aria-label="Filter by source">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="tldr">TLDR AI</button>
+      <button class="filter-btn" data-filter="neuron">The Neuron</button>
+      <button class="filter-btn" data-filter="rundown">The Rundown AI</button>
+    </div>
+
+    <div class="article-list" id="article-list">
+      <div class="loading-note">Loading articles…</div>
+    </div>
+
+    <p class="updated-note" id="updated-note">Sources: TLDR AI, The Neuron, The Rundown AI. Updated daily. <a href="https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles.xml">RSS feed</a></p>
+  </main>
+
+  <footer>
+    <span>Zacito</span>
+  </footer>
+
+  <script>
+    var API = "https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles";
+
+    function fmtDate(iso) {
+      var d = new Date(iso);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+    }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    fetch(API).then(function (r) { return r.json(); }).then(function (data) {
+      var list = document.getElementById("article-list");
+      list.innerHTML = "";
+      data.articles.forEach(function (a) {
+        var row = el("a", "article-row");
+        row.href = a.link; row.target = "_blank"; row.rel = "noopener";
+        row.setAttribute("data-source", a.source);
+        row.appendChild(el("div", "article-meta", a.sourceName + " · " + fmtDate(a.date)));
+        row.appendChild(el("div", "article-title", a.title));
+        if (a.summary) row.appendChild(el("div", "article-summary", a.summary));
+        list.appendChild(row);
+      });
+      if (!data.articles.length) list.appendChild(el("div", "loading-note", "No articles yet — check back tomorrow."));
+
+      var note = document.getElementById("updated-note");
+      note.innerHTML = "";
+      note.appendChild(document.createTextNode(
+        "Sources: TLDR AI, The Neuron, The Rundown AI. Updated daily — last update " + fmtDate(data.updated) + ". "));
+      var rss = el("a", null, "RSS feed");
+      rss.href = "https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles.xml";
+      note.appendChild(rss);
+
+      document.querySelectorAll(".filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".filter-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".article-row").forEach(function (row) {
+            row.style.display = (f === "all" || row.getAttribute("data-source") === f) ? "" : "none";
+          });
+        });
+      });
+    }).catch(function () {
+      document.getElementById("article-list").innerHTML =
+        '<div class="loading-note">Articles are temporarily unavailable. Sources: <a href="https://tldr.tech/ai/archives">TLDR AI</a>, <a href="https://www.theneurondaily.com/">The Neuron</a>, <a href="https://www.therundown.ai/">The Rundown AI</a>.</div>';
+    });
+  </script>
+</body>
+</html>

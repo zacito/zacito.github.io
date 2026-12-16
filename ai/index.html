@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI · Zacito</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="alternate" type="application/rss+xml" title="AI Articles · Zacito" href="https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles.xml">
   <style>
     /* tighter vertical rhythm (page-scoped) */
     body { line-height: 1.45; }
@@ -12,20 +13,31 @@
     .breadcrumbs { margin-bottom: 30px; }
     .description { line-height: 1.45; }
     .ai-section { margin-bottom: 28px; }
-    .category-option { min-height: 46px; padding: 9px 12px; }
+    .article-list { border-top: 1px solid var(--line); }
+    .article-row { display: block; padding: 12px 2px; border-bottom: 1px solid var(--line); text-decoration: none; }
+    .article-row:hover .article-title { color: var(--accent); text-decoration: underline; }
+    .article-meta { color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .article-title { font-weight: 700; font-size: 1.05rem; line-height: 1.3; margin-top: 2px; }
+    .article-summary { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+    .all-articles { display: inline-block; margin-top: 12px; font-weight: 700; color: var(--accent); text-decoration: none; }
+    .all-articles:hover { text-decoration: underline; }
+    .category-option { min-height: 46px; padding: 9px 12px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+    .entry-metric { color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .metric-note { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+    .loading-note { color: var(--muted); padding: 12px 2px; }
   </style>
 <!-- seo:start -->
-  <meta name="description" content="AI resources curated by Zacito: AI models and assistants (ChatGPT, Claude, Gemini, Grok, DeepSeek, and more), platforms like Hugging Face and OpenRouter, plain-language definitions, and AI news.">
+  <meta name="description" content="AI resources curated by Zacito: latest articles from TLDR AI, The Neuron, and The Rundown AI, plus AI models and tools grouped by General, Agentic, Audio, Video, and Images — ranked by 30-day newsletter mentions, with Hugging Face downloads for open-weight models.">
   <link rel="canonical" href="https://zacito.github.io/ai/">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="AI · Zacito">
-  <meta property="og:description" content="AI resources curated by Zacito: AI models and assistants (ChatGPT, Claude, Gemini, Grok, DeepSeek, and more), platforms like Hugging Face and OpenRouter, plain-language definitions, and AI news.">
+  <meta property="og:description" content="Latest AI articles from TLDR AI, The Neuron, and The Rundown AI, plus models and tools grouped by General, Agentic, Audio, Video, and Images, ranked by 30-day mentions.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zacito.github.io/ai/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="AI · Zacito">
-  <meta name="twitter:description" content="AI resources curated by Zacito: AI models and assistants (ChatGPT, Claude, Gemini, Grok, DeepSeek, and more), platforms like Hugging Face and OpenRouter, plain-language definitions, and AI news.">
+  <meta name="twitter:description" content="Latest AI articles from TLDR AI, The Neuron, and The Rundown AI, plus models and tools grouped by General, Agentic, Audio, Video, and Images, ranked by 30-day mentions.">
   <!-- seo:end -->
   <script type="application/ld+json">
   {
@@ -33,31 +45,64 @@
     "@type": "CollectionPage",
     "name": "AI · Zacito",
     "url": "https://zacito.github.io/ai/",
-    "description": "AI resources curated by Zacito: AI models and assistants, platforms, definitions, and AI news.",
+    "description": "AI resources curated by Zacito: latest articles from TLDR AI, The Neuron, and The Rundown AI, and AI models and tools grouped by General, Agentic, Audio, Video, and Images, ranked by 30-day newsletter mentions.",
     "hasPart": [
+      { "@type": "WebPage", "name": "AI Articles", "url": "https://zacito.github.io/ai/articles/", "description": "Daily AI newsletter issues from TLDR AI, The Neuron, and The Rundown AI, newest first. Also available as RSS and JSON." },
       { "@type": "Article", "name": "AI 101", "url": "https://zacito.github.io/ai/101/", "description": "A plain-language introduction to artificial intelligence: what AI is, what it can do, and how large language models work." },
       { "@type": "WebPage", "name": "AI Definitions", "url": "https://zacito.github.io/ai/definitions/", "description": "Plain-language definitions of AI terms and acronyms." },
-      { "@type": "WebSite", "name": "ChatGPT", "url": "https://chatgpt.com" },
-      { "@type": "WebSite", "name": "Claude", "url": "https://claude.ai" },
-      { "@type": "WebSite", "name": "Copilot", "url": "https://copilot.microsoft.com" },
-      { "@type": "WebSite", "name": "DeepSeek", "url": "https://chat.deepseek.com" },
-      { "@type": "WebSite", "name": "Gemini", "url": "https://gemini.google.com" },
-      { "@type": "WebSite", "name": "GLM (Z.ai)", "url": "https://chat.z.ai" },
-      { "@type": "WebSite", "name": "Grok", "url": "https://grok.com" },
-      { "@type": "WebSite", "name": "Kimi", "url": "https://www.kimi.com" },
-      { "@type": "WebSite", "name": "Mistral", "url": "https://chat.mistral.ai" },
       { "@type": "WebPage", "name": "Muse — Meta's Personal AI Agent", "url": "https://zacito.github.io/ai/muse/", "description": "A plain-language guide to Muse, Meta's personal AI agent: what it is, what it can do, the Muse Spark and Muse Wonder models, and where Muse users gather." },
-      { "@type": "WebSite", "name": "Qwen", "url": "https://chat.qwen.ai" },
-      { "@type": "WebSite", "name": "AutoGPT", "url": "https://agpt.co" },
-      { "@type": "WebSite", "name": "Cline", "url": "https://cline.bot" },
-      { "@type": "WebSite", "name": "CrewAI", "url": "https://crewai.com" },
-      { "@type": "WebSite", "name": "Devin", "url": "https://devin.ai" },
-      { "@type": "WebSite", "name": "Hermes Agent", "url": "https://hermes-agent.nousresearch.com" },
-      { "@type": "WebSite", "name": "LangGraph", "url": "https://www.langchain.com/langgraph" },
-      { "@type": "WebSite", "name": "Letta", "url": "https://www.letta.com" },
-      { "@type": "WebSite", "name": "Manus", "url": "https://manus.im" },
-      { "@type": "WebSite", "name": "OpenClaw", "url": "https://openclaw.ai" },
-      { "@type": "WebSite", "name": "OpenHands", "url": "https://openhands.dev" },
+      { "@type": "ItemList", "name": "General AI models and assistants", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "ChatGPT", "url": "https://chatgpt.com" },
+        { "@type": "ListItem", "position": 2, "name": "Claude", "url": "https://claude.ai" },
+        { "@type": "ListItem", "position": 3, "name": "Gemini", "url": "https://gemini.google.com" },
+        { "@type": "ListItem", "position": 4, "name": "Grok", "url": "https://grok.com" },
+        { "@type": "ListItem", "position": 5, "name": "DeepSeek", "url": "https://chat.deepseek.com" },
+        { "@type": "ListItem", "position": 6, "name": "Copilot", "url": "https://copilot.microsoft.com" },
+        { "@type": "ListItem", "position": 7, "name": "Qwen", "url": "https://chat.qwen.ai" },
+        { "@type": "ListItem", "position": 8, "name": "Kimi", "url": "https://www.kimi.com" },
+        { "@type": "ListItem", "position": 9, "name": "GLM (Z.ai)", "url": "https://chat.z.ai" },
+        { "@type": "ListItem", "position": 10, "name": "Mistral", "url": "https://chat.mistral.ai" },
+        { "@type": "ListItem", "position": 11, "name": "Muse", "url": "https://zacito.github.io/ai/muse/" }
+      ]},
+      { "@type": "ItemList", "name": "Agentic AI tools and frameworks", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Manus", "url": "https://manus.im" },
+        { "@type": "ListItem", "position": 2, "name": "Devin", "url": "https://devin.ai" },
+        { "@type": "ListItem", "position": 3, "name": "Cline", "url": "https://cline.bot" },
+        { "@type": "ListItem", "position": 4, "name": "OpenHands", "url": "https://openhands.dev" },
+        { "@type": "ListItem", "position": 5, "name": "CrewAI", "url": "https://crewai.com" },
+        { "@type": "ListItem", "position": 6, "name": "LangGraph", "url": "https://www.langchain.com/langgraph" },
+        { "@type": "ListItem", "position": 7, "name": "Letta", "url": "https://www.letta.com" },
+        { "@type": "ListItem", "position": 8, "name": "AutoGPT", "url": "https://agpt.co" },
+        { "@type": "ListItem", "position": 9, "name": "Hermes Agent", "url": "https://hermes-agent.nousresearch.com" },
+        { "@type": "ListItem", "position": 10, "name": "OpenClaw", "url": "https://openclaw.ai" }
+      ]},
+      { "@type": "ItemList", "name": "AI audio tools", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "ElevenLabs", "url": "https://elevenlabs.io" },
+        { "@type": "ListItem", "position": 2, "name": "Suno", "url": "https://suno.com" },
+        { "@type": "ListItem", "position": 3, "name": "Udio", "url": "https://www.udio.com" },
+        { "@type": "ListItem", "position": 4, "name": "Descript", "url": "https://www.descript.com" },
+        { "@type": "ListItem", "position": 5, "name": "Murf", "url": "https://murf.ai" },
+        { "@type": "ListItem", "position": 6, "name": "AIVA", "url": "https://www.aiva.ai" }
+      ]},
+      { "@type": "ItemList", "name": "AI video tools", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Google Flow (Veo)", "url": "https://labs.google/fx/tools/flow" },
+        { "@type": "ListItem", "position": 2, "name": "Kling", "url": "https://klingai.com" },
+        { "@type": "ListItem", "position": 3, "name": "Runway", "url": "https://runwayml.com" },
+        { "@type": "ListItem", "position": 4, "name": "Luma Dream Machine", "url": "https://lumalabs.ai" },
+        { "@type": "ListItem", "position": 5, "name": "Pika", "url": "https://pika.art" },
+        { "@type": "ListItem", "position": 6, "name": "Hailuo", "url": "https://hailuoai.video" },
+        { "@type": "ListItem", "position": 7, "name": "Higgsfield", "url": "https://higgsfield.ai" }
+      ]},
+      { "@type": "ItemList", "name": "AI image tools", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Nano Banana (Gemini)", "url": "https://gemini.google.com" },
+        { "@type": "ListItem", "position": 2, "name": "ChatGPT Images", "url": "https://chatgpt.com" },
+        { "@type": "ListItem", "position": 3, "name": "Midjourney", "url": "https://www.midjourney.com" },
+        { "@type": "ListItem", "position": 4, "name": "FLUX", "url": "https://bfl.ai" },
+        { "@type": "ListItem", "position": 5, "name": "Ideogram", "url": "https://ideogram.ai" },
+        { "@type": "ListItem", "position": 6, "name": "Adobe Firefly", "url": "https://firefly.adobe.com" },
+        { "@type": "ListItem", "position": 7, "name": "Recraft", "url": "https://www.recraft.ai" },
+        { "@type": "ListItem", "position": 8, "name": "Leonardo", "url": "https://leonardo.ai" }
+      ]},
       { "@type": "WebSite", "name": "Hugging Face", "url": "https://huggingface.co" },
       { "@type": "WebSite", "name": "OpenRouter", "url": "https://openrouter.ai" },
       { "@type": "WebSite", "name": "The Neuron", "url": "https://www.theneurondaily.com/" },
@@ -78,44 +123,46 @@
     <h1>AI</h1>
 
     <section class="ai-section">
+      <div class="section-heading"><h2>Latest Articles</h2></div>
+      <div class="article-list" id="latest-articles">
+        <div class="loading-note">Loading latest articles…</div>
+      </div>
+      <a class="all-articles" href="/ai/articles/">All articles →</a>
+    </section>
+
+    <section class="ai-section">
       <div class="section-heading"><h2>Reference</h2></div>
       <nav class="category-menu" aria-label="AI reference">
         <a class="category-option" href="/ai/101/">AI 101</a>
         <a class="category-option" href="/ai/definitions/">Definitions</a>
+        <a class="category-option" href="/ai/articles/">Articles</a>
       </nav>
     </section>
 
     <section class="ai-section">
-      <div class="section-heading"><h2>Models</h2></div>
-      <nav class="category-menu" aria-label="AI models and assistants">
-        <a class="category-option" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
-        <a class="category-option" href="https://claude.ai" target="_blank" rel="noopener">Claude</a>
-        <a class="category-option" href="https://copilot.microsoft.com" target="_blank" rel="noopener">Copilot</a>
-        <a class="category-option" href="https://chat.deepseek.com" target="_blank" rel="noopener">DeepSeek</a>
-        <a class="category-option" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>
-        <a class="category-option" href="https://chat.z.ai" target="_blank" rel="noopener">GLM (Z.ai)</a>
-        <a class="category-option" href="https://grok.com" target="_blank" rel="noopener">Grok</a>
-        <a class="category-option" href="https://www.kimi.com" target="_blank" rel="noopener">Kimi</a>
-        <a class="category-option" href="https://chat.mistral.ai" target="_blank" rel="noopener">Mistral</a>
-        <a class="category-option" href="/ai/muse/">Muse</a>
-        <a class="category-option" href="https://chat.qwen.ai" target="_blank" rel="noopener">Qwen</a>
-      </nav>
+      <div class="section-heading"><h2>General</h2></div>
+      <nav class="category-menu" id="group-general" aria-label="General AI models and assistants"></nav>
+      <p class="metric-note">Groups are sorted by mentions across TLDR AI, The Neuron, and The Rundown AI over the last 30 days (one count per issue). HF ↓ is Hugging Face downloads in the last 30 days for the maker's most-downloaded model, shown for open-weight entries. Updated daily.</p>
     </section>
 
     <section class="ai-section">
-      <div class="section-heading"><h2>Agents</h2></div>
-      <nav class="category-menu" aria-label="AI agent frameworks">
-        <a class="category-option" href="https://agpt.co" target="_blank" rel="noopener">AutoGPT</a>
-        <a class="category-option" href="https://cline.bot" target="_blank" rel="noopener">Cline</a>
-        <a class="category-option" href="https://crewai.com" target="_blank" rel="noopener">CrewAI</a>
-        <a class="category-option" href="https://devin.ai" target="_blank" rel="noopener">Devin</a>
-        <a class="category-option" href="https://hermes-agent.nousresearch.com" target="_blank" rel="noopener">Hermes Agent</a>
-        <a class="category-option" href="https://www.langchain.com/langgraph" target="_blank" rel="noopener">LangGraph</a>
-        <a class="category-option" href="https://www.letta.com" target="_blank" rel="noopener">Letta</a>
-        <a class="category-option" href="https://manus.im" target="_blank" rel="noopener">Manus</a>
-        <a class="category-option" href="https://openclaw.ai" target="_blank" rel="noopener">OpenClaw</a>
-        <a class="category-option" href="https://openhands.dev" target="_blank" rel="noopener">OpenHands</a>
-      </nav>
+      <div class="section-heading"><h2>Agentic</h2></div>
+      <nav class="category-menu" id="group-agentic" aria-label="AI agents and agent frameworks"></nav>
+    </section>
+
+    <section class="ai-section">
+      <div class="section-heading"><h2>Audio</h2></div>
+      <nav class="category-menu" id="group-audio" aria-label="AI audio tools"></nav>
+    </section>
+
+    <section class="ai-section">
+      <div class="section-heading"><h2>Video</h2></div>
+      <nav class="category-menu" id="group-video" aria-label="AI video tools"></nav>
+    </section>
+
+    <section class="ai-section">
+      <div class="section-heading"><h2>Images</h2></div>
+      <nav class="category-menu" id="group-images" aria-label="AI image tools"></nav>
     </section>
 
     <section class="ai-section">
@@ -127,8 +174,8 @@
     </section>
 
     <section class="ai-section">
-      <div class="section-heading"><h2>News</h2></div>
-      <nav class="category-menu" aria-label="AI news">
+      <div class="section-heading"><h2>News Sources</h2></div>
+      <nav class="category-menu" aria-label="AI news sources">
         <a class="category-option" href="https://www.theneurondaily.com/" target="_blank" rel="noopener">The Neuron</a>
         <a class="category-option" href="https://tldr.tech/ai/archives" target="_blank" rel="noopener">TLDR AI</a>
         <a class="category-option" href="https://www.therundown.ai/" target="_blank" rel="noopener">The Rundown AI</a>
@@ -139,5 +186,68 @@
   <footer>
     <span>Zacito</span>
   </footer>
+
+  <script>
+    var API = "https://zacito-portfolio.y8j3k9.workers.dev/api/ai-articles";
+
+    function fmtDate(iso) {
+      var d = new Date(iso);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+    }
+    function fmtDownloads(n) {
+      if (n == null) return null;
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    fetch(API).then(function (r) { return r.json(); }).then(function (data) {
+      // Latest 5 articles
+      var list = document.getElementById("latest-articles");
+      list.innerHTML = "";
+      data.articles.slice(0, 5).forEach(function (a) {
+        var row = el("a", "article-row");
+        row.href = a.link; row.target = "_blank"; row.rel = "noopener";
+        row.appendChild(el("div", "article-meta", a.sourceName + " · " + fmtDate(a.date)));
+        row.appendChild(el("div", "article-title", a.title));
+        if (a.summary) row.appendChild(el("div", "article-summary", a.summary));
+        list.appendChild(row);
+      });
+      if (!data.articles.length) list.appendChild(el("div", "loading-note", "No articles yet — check back tomorrow."));
+
+      // Groups, sorted by mentions
+      ["general", "agentic", "audio", "video", "images"].forEach(function (group) {
+        var nav = document.getElementById("group-" + group);
+        var entries = data.entries.filter(function (e) { return e.group === group; });
+        entries.sort(function (a, b) {
+          var ma = (data.metrics[a.id] || {}).mentions || 0;
+          var mb = (data.metrics[b.id] || {}).mentions || 0;
+          return mb - ma || a.name.localeCompare(b.name);
+        });
+        entries.forEach(function (e) {
+          var m = data.metrics[e.id] || {};
+          var card = el("a", "category-option");
+          card.href = e.url;
+          if (e.url.indexOf("zacito.github.io") === -1) { card.target = "_blank"; card.rel = "noopener"; }
+          card.appendChild(document.createTextNode(e.name));
+          var parts = [(m.mentions || 0) + (m.mentions === 1 ? " mention" : " mentions") + " · 30d"];
+          var hf = fmtDownloads(m.hfDownloads);
+          if (hf) parts.push("HF ↓ " + hf + "/mo");
+          if (e.pinned) parts.push("pinned by Zac");
+          card.appendChild(el("span", "entry-metric", parts.join(" · ")));
+          nav.appendChild(card);
+        });
+      });
+    }).catch(function () {
+      document.getElementById("latest-articles").innerHTML =
+        '<div class="loading-note">Articles are temporarily unavailable. Sources: <a href="https://tldr.tech/ai/archives">TLDR AI</a>, <a href="https://www.theneurondaily.com/">The Neuron</a>, <a href="https://www.therundown.ai/">The Rundown AI</a>.</div>';
+    });
+  </script>
 </body>
 </html>
