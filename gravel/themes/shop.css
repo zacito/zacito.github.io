@@ -1,0 +1,79 @@
+/* ============================================================
+   GRAVEL THEME: SHOP
+   A storefront theme on the Gravel base: product grid, product
+   cards with price/source/stock badges, single-item buy buttons
+   (payment link or marketplace redirect), collection filters,
+   and a product detail layout. Colors come from the base tokens,
+   so site themes loaded before it (e.g. Purple) recolor the shop.
+   Data pattern: one canonical sheet/store -> generated product
+   data -> static pages (see docs/STANDARD.md).
+   ============================================================ */
+
+/* announcement bar (free shipping, local pickup, etc.) */
+.shop-note {
+  background: var(--accent); color: #fff; text-align: center;
+  font-size: 13px; font-weight: 600; padding: 8px 12px;
+}
+
+/* shop header row: title + item count */
+.shop-head { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 4px; }
+.shop-head h1 { margin: 0; }
+.shop-head .count { color: var(--muted); font-size: 13px; }
+
+/* collection / source filter chips */
+.shop-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.shop-filters button {
+  font: inherit; font-size: 13px; cursor: pointer;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+}
+.shop-filters button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* product grid */
+.shop-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 700px) { .shop-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .shop-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.product {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius, 12px); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.product .ph { aspect-ratio: 4 / 3; background: var(--wash); overflow: hidden; }
+.product .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.product .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.product .title { font-weight: 600; font-size: 14px; line-height: 1.35; }
+.product .price { font-size: 16px; font-weight: 700; }
+.product .price .was { color: var(--muted); font-weight: 400; font-size: 13px; text-decoration: line-through; margin-left: 6px; }
+.product .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+/* source badge: where the item is bought (COMC, eBay, Direct...) */
+.badge-src {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft, #e8f1ff); color: var(--accent);
+}
+/* stock badges */
+.badge-stock { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--wash); color: var(--muted); }
+.badge-stock.low { background: #fdf0e2; color: #9a5b00; }
+.badge-stock.out { background: #fdecec; color: var(--danger, #e5484d); }
+.product.sold .ph img { opacity: 0.45; filter: grayscale(0.6); }
+
+/* the single buy button */
+.buy-btn {
+  display: block; text-align: center; margin-top: 8px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+  padding: 10px 12px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer;
+}
+.buy-btn:hover { filter: brightness(1.08); }
+.buy-btn.disabled { background: var(--line); color: var(--muted); pointer-events: none; }
+
+/* product detail layout */
+.pd-wrap { display: grid; gap: 18px; margin-top: 16px; }
+@media (min-width: 800px) { .pd-wrap { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+.pd-gallery img { width: 100%; border-radius: var(--radius, 12px); border: 1px solid var(--line); display: block; }
+.pd-buy { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius, 12px); padding: 16px; }
+.pd-buy .price { font-size: 24px; font-weight: 800; }
+.pd-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
