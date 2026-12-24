@@ -7,7 +7,7 @@
   // On the static github.io mirror there is no local API, so talk to the
   // Worker backend cross-origin (it allows CORS from zacito.github.io).
   const API_BASE = location.hostname === "zacito.github.io"
-    ? "https://zacito-portfolio.y8j3k9.workers.dev"
+    ? "https://nsk293.y8j3k9.workers.dev"
     : "";
   const api = path => `${API_BASE}${path}`;
   let posts = [];
@@ -25,7 +25,7 @@
 
   async function refreshPosts() {
     try {
-      const res = await fetch(api("/api/posts"), { headers: { accept: "application/json" } });
+      const res = await fetch(api("/api/zacito-posts"), { headers: { accept: "application/json" } });
       if (!res.ok) return false;
       const data = await res.json();
       if (!Array.isArray(data)) return false;
@@ -86,6 +86,11 @@
 
   function renderAdmin() {
     document.title = "Admin · Zacito";
+    app.innerHTML = `
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">← Home</a> / <a href="#/">Blog</a> / Admin</nav>
+      <h1>Blog admin moved</h1>
+      <p class="empty">Posts are now managed from the znet admin dashboard (Zacito Blog tab), behind the znet login.</p>`;
+    return;
     const today = new Date().toISOString().slice(0, 10);
     const savedToken = sessionStorage.getItem(TOKEN_KEY) || "";
     app.innerHTML = `
@@ -151,7 +156,7 @@
       setStatus("Publishing…");
       let res;
       try {
-        res = await fetch(api("/api/posts"), {
+        res = await fetch(api("/api/zacito-posts"), {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${getToken()}` },
           body: JSON.stringify({
