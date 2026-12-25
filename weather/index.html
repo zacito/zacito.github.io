@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mankato Weather">
+<title>Mankato Weather</title>
+<style>
+  * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #ffffff;
+    background: #0077c8;
+    background: -webkit-linear-gradient(top, #00a6e6 0%, #0077c8 48%, #004f9e 100%);
+    background: linear-gradient(to bottom, #00a6e6 0%, #0077c8 48%, #004f9e 100%);
+    -webkit-text-size-adjust: 100%;
+  }
+  body.night {
+    background: #071d4d;
+    background: -webkit-linear-gradient(top, #123a7d 0%, #071d4d 55%, #03102e 100%);
+    background: linear-gradient(to bottom, #123a7d 0%, #071d4d 55%, #03102e 100%);
+  }
+  #page { position: relative; width: 100%; height: 100%; padding: 22px 30px 18px 30px; }
+  #topbar { height: 58px; border-bottom: 5px solid #ffb300; padding-bottom: 10px; }
+  #place { float: left; font-size: 42px; line-height: 48px; font-weight: bold; letter-spacing: 1px; text-shadow: 2px 2px 0 rgba(0,0,0,.25); }
+  #clockbox { float: right; text-align: right; }
+  #clock { font-size: 42px; line-height: 42px; font-weight: bold; }
+  #date { font-size: 22px; line-height: 26px; font-weight: bold; color: #dff4ff; }
+  #alert {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: #d50000;
+    border: 3px solid #ffffff;
+    border-radius: 12px;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.35);
+  }
+  #main { clear: both; height: 58%; padding-top: 8px; }
+  body.has-alert #main { height: 49%; }
+  #current { float: left; width: 57%; height: 100%; text-align: center; }
+  #icon { height: 74px; font-size: 68px; line-height: 74px; color: #ffec8b; text-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+  #temp { font-size: 248px; line-height: 238px; font-weight: bold; letter-spacing: -10px; text-shadow: 5px 5px 0 rgba(0,0,0,.28); }
+  #condition { margin-top: -8px; font-size: 52px; line-height: 58px; font-weight: bold; text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+  #details { float: right; width: 43%; height: 100%; padding: 18px 0 0 24px; }
+  .detail {
+    width: 48%;
+    float: left;
+    margin: 0 2% 14px 0;
+    padding: 14px 10px 12px 10px;
+    background: rgba(0, 35, 82, .42);
+    border: 2px solid rgba(255,255,255,.55);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .detail:nth-child(even) { margin-right: 0; }
+  .label { font-size: 21px; line-height: 25px; font-weight: bold; color: #bfe9ff; letter-spacing: 1px; }
+  .value { font-size: 48px; line-height: 54px; font-weight: bold; white-space: nowrap; }
+  .small-value { font-size: 38px; line-height: 54px; }
+  #forecast { clear: both; width: 100%; height: 25%; border-collapse: separate; border-spacing: 10px 0; margin-left: -10px; }
+  #forecast td {
+    width: 20%;
+    vertical-align: middle;
+    text-align: center;
+    background: rgba(255,255,255,.96);
+    color: #073763;
+    border-radius: 18px;
+    padding: 10px 6px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.22);
+  }
+  .day { font-size: 30px; line-height: 34px; font-weight: bold; text-transform: uppercase; }
+  .day-icon { font-size: 42px; line-height: 46px; color: #f59e00; }
+  .day-condition { min-height: 50px; font-size: 22px; line-height: 25px; font-weight: bold; }
+  .day-temps { font-size: 40px; line-height: 44px; font-weight: bold; }
+  .day-precip { font-size: 24px; line-height: 28px; font-weight: bold; color: #0077c8; }
+  #footer { position: absolute; left: 30px; right: 30px; bottom: 8px; font-size: 18px; line-height: 22px; color: #dff4ff; }
+  #status { float: left; font-weight: bold; }
+  #credit { float: right; }
+  #loading {
+    position: absolute;
+    left: 0; right: 0; top: 42%;
+    text-align: center;
+    font-size: 54px;
+    font-weight: bold;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.3);
+  }
+  @media (max-height: 700px) {
+    #page { padding-top: 14px; }
+    #topbar { height: 50px; }
+    #place, #clock { font-size: 36px; line-height: 40px; }
+    #date { font-size: 19px; }
+    #icon { height: 54px; font-size: 50px; line-height: 54px; }
+    #temp { font-size: 198px; line-height: 190px; }
+    #condition { font-size: 42px; line-height: 46px; }
+    .detail { padding: 9px 6px; margin-bottom: 10px; }
+    .label { font-size: 18px; }
+    .value { font-size: 40px; line-height: 45px; }
+    .small-value { font-size: 32px; line-height: 45px; }
+    .day { font-size: 25px; }
+    .day-icon { font-size: 34px; line-height: 38px; }
+    .day-condition { min-height: 42px; font-size: 19px; line-height: 21px; }
+    .day-temps { font-size: 34px; line-height: 38px; }
+    .day-precip { font-size: 21px; }
+  }
+  @media (orientation: portrait) {
+    #page { padding: 20px 22px 16px 22px; }
+    #place { font-size: 34px; }
+    #clock { font-size: 34px; }
+    #main { height: 62%; }
+    body.has-alert #main { height: 54%; }
+    #current { float: none; width: 100%; height: 58%; }
+    #details { float: none; width: 100%; height: 42%; padding: 8px 0 0 0; }
+    #temp { font-size: 230px; line-height: 220px; }
+    #condition { font-size: 46px; }
+    .detail { width: 23.5%; margin-right: 2%; padding: 10px 4px; }
+    .detail:nth-child(even) { margin-right: 2%; }
+    .detail:last-child { margin-right: 0; }
+    .label { font-size: 17px; }
+    .value { font-size: 36px; line-height: 42px; }
+    .small-value { font-size: 29px; line-height: 42px; }
+    #forecast { height: 21%; border-spacing: 6px 0; margin-left: -6px; }
+    .day { font-size: 23px; }
+    .day-condition { font-size: 18px; }
+    .day-temps { font-size: 31px; }
+    .day-precip { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="topbar">
+    <div id="place">MANKATO, MN</div>
+    <div id="clockbox">
+      <div id="clock">--:--</div>
+      <div id="date">Loading…</div>
+    </div>
+  </div>
+
+  <div id="alert"></div>
+
+  <div id="main">
+    <div id="current">
+      <div id="icon">☀</div>
+      <div id="temp">--°</div>
+      <div id="condition">Loading weather</div>
+    </div>
+    <div id="details">
+      <div class="detail"><div class="label">FEELS LIKE</div><div class="value" id="feels">--°</div></div>
+      <div class="detail"><div class="label">HIGH / LOW</div><div class="value" id="highlow">-- / --</div></div>
+      <div class="detail"><div class="label">PRECIP CHANCE</div><div class="value" id="precip">--%</div></div>
+      <div class="detail"><div class="label">WIND</div><div class="value small-value" id="wind">-- mph</div></div>
+      <div class="detail"><div class="label">HUMIDITY</div><div class="value" id="humidity">--%</div></div>
+      <div class="detail"><div class="label">SUNSET</div><div class="value small-value" id="sunset">--:--</div></div>
+    </div>
+  </div>
+
+  <table id="forecast" cellspacing="0" cellpadding="0">
+    <tr id="forecast-row">
+      <td><div class="day">Today</div><div class="day-icon">☀</div><div class="day-condition">Loading</div><div class="day-temps">-- / --</div><div class="day-precip">--% precip</div></td>
+      <td><div class="day">--</div><div class="day-icon">☀</div><div class="day-condition">Loading</div><div class="day-temps">-- / --</div><div class="day-precip">--% precip</div></td>
+      <td><div class="day">--</div><div class="day-icon">☀</div><div class="day-condition">Loading</div><div class="day-temps">-- / --</div><div class="day-precip">--% precip</div></td>
+      <td><div class="day">--</div><div class="day-icon">☀</div><div class="day-condition">Loading</div><div class="day-temps">-- / --</div><div class="day-precip">--% precip</div></td>
+      <td><div class="day">--</div><div class="day-icon">☀</div><div class="day-condition">Loading</div><div class="day-temps">-- / --</div><div class="day-precip">--% precip</div></td>
+    </tr>
+  </table>
+
+  <div id="footer">
+    <div id="status">Updating…</div>
+    <div id="credit">Weather: Open-Meteo · Alerts: NWS</div>
+  </div>
+  <div id="loading">Loading Mankato weather…</div>
+</div>
+
+<script>
+(function () {
+  var LAT = 44.1636;
+  var LON = -93.9994;
+  var lastGood = 0;
+  var retryTimer = null;
+
+  function el(id) { return document.getElementById(id); }
+  function round(value) { return Math.round(Number(value)); }
+  function pad(number) { return (number < 10 ? "0" : "") + number; }
+
+  function conditionFor(code, isDay) {
+    code = Number(code);
+    if (code === 0) return { text: isDay ? "Sunny" : "Clear", icon: isDay ? "☀" : "☾" };
+    if (code === 1) return { text: "Mostly Sunny", icon: "☀" };
+    if (code === 2) return { text: "Partly Cloudy", icon: "⛅" };
+    if (code === 3) return { text: "Cloudy", icon: "☁" };
+    if (code === 45 || code === 48) return { text: "Foggy", icon: "☁" };
+    if (code >= 51 && code <= 57) return { text: "Drizzle", icon: "☂" };
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { text: "Rain", icon: "☂" };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: "Snow", icon: "❄" };
+    if (code >= 95 && code <= 99) return { text: "Thunderstorms", icon: "⚡" };
+    return { text: "Weather", icon: "☁" };
+  }
+
+  function compass(degrees) {
+    var points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    var index = Math.round(((Number(degrees) % 360) / 45)) % 8;
+    return points[index];
+  }
+
+  function formatClock(date) {
+    var hours = date.getHours();
+    var suffix = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12;
+    if (hours === 0) hours = 12;
+    return hours + ":" + pad(date.getMinutes()) + " " + suffix;
+  }
+
+  function formatIsoTime(value) {
+    if (!value || value.indexOf("T") < 0) return "--:--";
+    var parts = value.split("T")[1].split(":");
+    var date = new Date();
+    date.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+    return formatClock(date);
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    el("clock").innerHTML = formatClock(now);
+    el("date").innerHTML = days[now.getDay()] + ", " + months[now.getMonth()] + " " + now.getDate();
+    if (lastGood && now.getTime() - lastGood > 20 * 60 * 1000) {
+      el("status").innerHTML = "Connection issue — showing last update";
+    }
+  }
+
+  function dayName(dateString, index) {
+    if (index === 0) return "Today";
+    var parts = dateString.split("-");
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return days[date.getDay()];
+  }
+
+  function renderWeather(data) {
+    var current = data.current;
+    var daily = data.daily;
+    var condition = conditionFor(current.weather_code, current.is_day === 1);
+    var i, cell, dayCondition, precip;
+
+    document.body.className = (current.is_day === 1 ? "" : "night") + (el("alert").style.display === "block" ? " has-alert" : "");
+    el("loading").style.display = "none";
+    el("icon").innerHTML = condition.icon;
+    el("temp").innerHTML = round(current.temperature_2m) + "°";
+    el("condition").innerHTML = condition.text;
+    el("feels").innerHTML = round(current.apparent_temperature) + "°";
+    el("highlow").innerHTML = round(daily.temperature_2m_max[0]) + "° / " + round(daily.temperature_2m_min[0]) + "°";
+    precip = daily.precipitation_probability_max[0];
+    el("precip").innerHTML = (precip === null || precip === undefined ? "--" : round(precip)) + "%";
+    el("wind").innerHTML = compass(current.wind_direction_10m) + " " + round(current.wind_speed_10m) + " mph";
+    el("humidity").innerHTML = round(current.relative_humidity_2m) + "%";
+    el("sunset").innerHTML = formatIsoTime(daily.sunset[0]);
+
+    for (i = 0; i < 5; i++) {
+      cell = el("forecast-row").cells[i];
+      dayCondition = conditionFor(daily.weather_code[i], true);
+      precip = daily.precipitation_probability_max[i];
+      cell.innerHTML =
+        '<div class="day">' + dayName(daily.time[i], i) + '</div>' +
+        '<div class="day-icon">' + dayCondition.icon + '</div>' +
+        '<div class="day-condition">' + dayCondition.text + '</div>' +
+        '<div class="day-temps">' + round(daily.temperature_2m_max[i]) + '° / ' + round(daily.temperature_2m_min[i]) + '°</div>' +
+        '<div class="day-precip">' + (precip === null || precip === undefined ? "--" : round(precip)) + '% precip</div>';
+    }
+
+    lastGood = new Date().getTime();
+    el("status").innerHTML = "Updated " + formatClock(new Date());
+  }
+
+  function requestJson(url, success, failure) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 15000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { success(JSON.parse(xhr.responseText)); }
+        catch (e) { failure(); }
+      } else {
+        failure();
+      }
+    };
+    xhr.ontimeout = failure;
+    xhr.onerror = failure;
+    xhr.send(null);
+  }
+
+  function loadWeather() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
+      "&longitude=" + LON +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max" +
+      "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch" +
+      "&timezone=America%2FChicago&forecast_days=5&_=" + new Date().getTime();
+
+    requestJson(url, function (data) {
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      renderWeather(data);
+    }, function () {
+      if (!lastGood) {
+        el("loading").innerHTML = "Weather unavailable<br>Retrying…";
+      } else {
+        el("status").innerHTML = "Connection issue — showing last update";
+      }
+      if (!retryTimer) {
+        retryTimer = setTimeout(function () { retryTimer = null; loadWeather(); }, 60000);
+      }
+    });
+  }
+
+  function loadAlerts() {
+    var url = "https://api.weather.gov/alerts/active?point=" + LAT + "," + LON + "&_=" + new Date().getTime();
+    requestJson(url, function (data) {
+      var alertBox = el("alert");
+      var features = data.features || [];
+      if (features.length && features[0].properties && features[0].properties.event) {
+        alertBox.innerHTML = "⚠ " + features[0].properties.event + (features.length > 1 ? " +" + (features.length - 1) + " more" : "");
+        alertBox.style.display = "block";
+        if (document.body.className.indexOf("has-alert") < 0) document.body.className += " has-alert";
+      } else {
+        alertBox.innerHTML = "";
+        alertBox.style.display = "none";
+        document.body.className = document.body.className.replace(" has-alert", "").replace("has-alert", "");
+      }
+    }, function () {
+      /* Keep the last alert state if NWS cannot be reached. */
+    });
+  }
+
+  function refreshAll() {
+    updateClock();
+    loadWeather();
+    loadAlerts();
+  }
+
+  window.onload = function () {
+    refreshAll();
+    setInterval(updateClock, 30000);
+    setInterval(loadWeather, 10 * 60 * 1000);
+    setInterval(loadAlerts, 10 * 60 * 1000);
+    document.body.onclick = refreshAll;
+  };
+}());
+</script>
+</body>
+</html>
