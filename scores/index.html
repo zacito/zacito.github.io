@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scores">
+<title>Scores, Weather, Stocks</title>
+<style>
+  * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #ffffff;
+    background: #0b1220;
+    -webkit-text-size-adjust: 100%;
+  }
+  #page { width: 100%; height: 100%; padding: 12px 16px; overflow: hidden; }
+  #topbar { height: 56px; border-bottom: 4px solid #ffb300; padding-bottom: 6px; overflow: hidden; }
+  #title { float: left; width: 55%; font-size: 34px; font-size: 3.4vw; line-height: 42px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; }
+  #clockbox { float: right; width: 43%; text-align: right; }
+  #clock { font-size: 34px; font-size: 3.4vw; line-height: 34px; font-weight: bold; white-space: nowrap; }
+  #date { font-size: 18px; font-size: 1.8vw; line-height: 20px; font-weight: bold; color: #9fc3e8; white-space: nowrap; }
+  #grid { clear: both; height: -webkit-calc(100% - 62px); height: calc(100% - 62px); padding-top: 10px; overflow: hidden; }
+  #left { float: left; width: 27%; height: 100%; overflow: hidden; }
+  #right { float: right; width: 72%; height: 100%; overflow: hidden; }
+  .tile {
+    background: #16233c;
+    border: 2px solid #2c4470;
+    border-radius: 14px;
+    padding: 10px 14px;
+    overflow: hidden;
+  }
+  #weather { height: 49%; margin-bottom: 2%; text-align: center; }
+  #stocks { height: 49%; }
+  .league { float: left; width: 49%; height: 49%; margin: 0 2% 2% 0; }
+  .league.even { margin-right: 0; }
+  .tile-head { font-size: 20px; font-size: 2vw; font-weight: bold; letter-spacing: 2px; color: #ffb300; border-bottom: 2px solid #2c4470; padding-bottom: 5px; margin-bottom: 7px; white-space: nowrap; }
+  #w-icon { font-size: 44px; font-size: 6vh; line-height: 1.05; color: #ffec8b; }
+  #w-temp { font-size: 84px; font-size: 11vh; line-height: 1.02; font-weight: bold; white-space: nowrap; }
+  #w-cond { font-size: 24px; font-size: 2.4vw; font-weight: bold; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  #w-detail { font-size: 19px; font-size: 1.9vw; color: #9fc3e8; font-weight: bold; margin-top: 4px; white-space: nowrap; }
+  .stock-row { overflow: hidden; padding: 5px 0; border-bottom: 1px solid #22355a; }
+  .stock-row:last-child { border-bottom: none; }
+  .stock-name { float: left; width: 34%; font-size: 22px; font-size: 2.2vw; font-weight: bold; white-space: nowrap; }
+  .stock-price { float: left; width: 33%; text-align: right; font-size: 22px; font-size: 2.2vw; font-weight: bold; white-space: nowrap; }
+  .stock-chg { float: right; width: 31%; text-align: right; font-size: 20px; font-size: 2vw; font-weight: bold; white-space: nowrap; }
+  .up { color: #4ade80; }
+  .down { color: #f87171; }
+  .game { overflow: hidden; padding: 4px 0; border-bottom: 1px solid #22355a; font-size: 21px; font-size: 2.05vw; font-weight: bold; white-space: nowrap; }
+  .game:last-child { border-bottom: none; }
+  .game .teams { float: left; width: 72%; overflow: hidden; }
+  .game .status { float: right; width: 27%; text-align: right; color: #9fc3e8; font-size: 18px; font-size: 1.75vw; }
+  .game.live .status { color: #4ade80; }
+  .game.mn .teams { color: #ffd54f; }
+  .none { color: #9fc3e8; font-size: 20px; font-size: 2vw; font-weight: bold; padding-top: 6px; }
+  #footer { position: absolute; left: 16px; right: 16px; bottom: 4px; font-size: 14px; color: #5f7ca6; overflow: hidden; }
+  @media (orientation: portrait) {
+    #left { float: none; width: 100%; height: 30%; }
+    #right { float: none; width: 100%; height: 69%; padding-top: 8px; }
+    #weather { float: left; width: 49%; height: 100%; margin: 0 2% 0 0; }
+    #stocks { float: right; width: 49%; height: 100%; }
+    #w-temp { font-size: 8vh; }
+    .league { height: 49%; }
+  }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="topbar">
+    <div id="title">SCORES &middot; WEATHER &middot; STOCKS</div>
+    <div id="clockbox"><div id="clock">--:--</div><div id="date"></div></div>
+  </div>
+  <div id="grid">
+    <div id="left">
+      <div class="tile" id="weather">
+        <div class="tile-head">MANKATO, MN</div>
+        <div id="w-icon">&#9728;</div>
+        <div id="w-temp">--&deg;</div>
+        <div id="w-cond">Loading</div>
+        <div id="w-detail"></div>
+      </div>
+      <div class="tile" id="stocks">
+        <div class="tile-head">MARKETS</div>
+        <div id="stock-rows"><div class="none">Loading&hellip;</div></div>
+      </div>
+    </div>
+    <div id="right">
+      <div class="tile league" id="lg-nfl"><div class="tile-head">NFL</div><div class="games"><div class="none">Loading&hellip;</div></div></div>
+      <div class="tile league even" id="lg-nba"><div class="tile-head">NBA</div><div class="games"><div class="none">Loading&hellip;</div></div></div>
+      <div class="tile league" id="lg-mlb"><div class="tile-head">MLB</div><div class="games"><div class="none">Loading&hellip;</div></div></div>
+      <div class="tile league even" id="lg-nhl"><div class="tile-head">NHL</div><div class="games"><div class="none">Loading&hellip;</div></div></div>
+    </div>
+  </div>
+  <div id="footer">Tap anywhere to refresh &middot; <span id="updated"></span></div>
+</div>
+<script>
+(function () {
+  var LEAGUES = [
+    { id: "lg-nfl", path: "football/nfl" },
+    { id: "lg-nba", path: "basketball/nba" },
+    { id: "lg-mlb", path: "baseball/mlb" },
+    { id: "lg-nhl", path: "hockey/nhl" }
+  ];
+  var MN = { MIN: 1 };
+
+  function get(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open("GET", url, true);
+    x.onreadystatechange = function () {
+      if (x.readyState === 4) {
+        if (x.status >= 200 && x.status < 300) {
+          try { cb(null, JSON.parse(x.responseText)); } catch (e) { cb(e); }
+        } else { cb(new Error("HTTP " + x.status)); }
+      }
+    };
+    x.send();
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function etDate() {
+    var now = new Date();
+    var et = new Date(now.getTime() + (now.getTimezoneOffset() - 300) * 60000);
+    // EST offset approx; good enough for slate date, ESPN tolerates adjacent day
+    return et.getFullYear() + pad(et.getMonth() + 1) + pad(et.getDate());
+  }
+  function stamp() {
+    var d = new Date(), h = d.getHours(), m = pad(d.getMinutes());
+    var ap = h >= 12 ? "PM" : "AM"; h = h % 12; if (h === 0) h = 12;
+    document.getElementById("updated").innerHTML = "Updated " + h + ":" + m + " " + ap;
+  }
+
+  function tickClock() {
+    var d = new Date(), h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById("clock").innerHTML = h + ":" + pad(d.getMinutes()) + " " + ap;
+    var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    document.getElementById("date").innerHTML =
+      days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate();
+  }
+
+  var WMO = {
+    0: ["Clear", "&#9728;"], 1: ["Mostly Clear", "&#9728;"], 2: ["Partly Cloudy", "&#9925;"],
+    3: ["Cloudy", "&#9729;"], 45: ["Fog", "&#9729;"], 48: ["Fog", "&#9729;"],
+    51: ["Drizzle", "&#9730;"], 53: ["Drizzle", "&#9730;"], 55: ["Drizzle", "&#9730;"],
+    61: ["Rain", "&#9730;"], 63: ["Rain", "&#9730;"], 65: ["Heavy Rain", "&#9730;"],
+    66: ["Freezing Rain", "&#9730;"], 67: ["Freezing Rain", "&#9730;"],
+    71: ["Snow", "&#10052;"], 73: ["Snow", "&#10052;"], 75: ["Heavy Snow", "&#10052;"],
+    77: ["Snow", "&#10052;"], 80: ["Showers", "&#9730;"], 81: ["Showers", "&#9730;"],
+    82: ["Heavy Showers", "&#9730;"], 85: ["Snow Showers", "&#10052;"], 86: ["Snow Showers", "&#10052;"],
+    95: ["Thunderstorm", "&#9889;"], 96: ["Thunderstorm", "&#9889;"], 99: ["Thunderstorm", "&#9889;"]
+  };
+  function loadWeather() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=44.1636&longitude=-93.9994" +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit" +
+      "&wind_speed_unit=mph&timezone=America%2FChicago&forecast_days=1";
+    get(url, function (err, d) {
+      if (err || !d.current) return;
+      var w = WMO[d.current.weather_code] || ["--", "&#9728;"];
+      document.getElementById("w-icon").innerHTML = w[1];
+      document.getElementById("w-temp").innerHTML = Math.round(d.current.temperature_2m) + "&deg;";
+      document.getElementById("w-cond").innerHTML = esc(w[0]);
+      var hi = Math.round(d.daily.temperature_2m_max[0]);
+      var lo = Math.round(d.daily.temperature_2m_min[0]);
+      document.getElementById("w-detail").innerHTML =
+        "Feels " + Math.round(d.current.apparent_temperature) + "&deg; &middot; H " + hi +
+        " / L " + lo + " &middot; Wind " + Math.round(d.current.wind_speed_10m) + " mph";
+      stamp();
+    });
+  }
+
+  function fmtNum(n) {
+    var s = Math.round(n).toString(), out = "";
+    while (s.length > 3) { out = "," + s.slice(-3) + out; s = s.slice(0, -3); }
+    return s + out;
+  }
+  function loadStocks() {
+    get("https://zacito-portfolio.y8j3k9.workers.dev/api/stocks", function (err, d) {
+      if (err || !d.stocks) return;
+      var html = "";
+      for (var i = 0; i < d.stocks.length; i++) {
+        var s = d.stocks[i];
+        if (s.error) {
+          html += '<div class="stock-row"><div class="stock-name">' + esc(s.name) +
+            '</div><div class="stock-price">--</div><div class="stock-chg">--</div></div>';
+        } else {
+          var cls = s.change >= 0 ? "up" : "down";
+          var sign = s.change >= 0 ? "+" : "";
+          html += '<div class="stock-row"><div class="stock-name">' + esc(s.name) +
+            '</div><div class="stock-price">' + fmtNum(s.price) +
+            '</div><div class="stock-chg ' + cls + '">' + sign + s.changePct.toFixed(2) + "%</div></div>";
+        }
+      }
+      document.getElementById("stock-rows").innerHTML = html;
+      stamp();
+    });
+  }
+
+  function loadLeague(lg) {
+    var url = "https://site.api.espn.com/apis/site/v2/sports/" + lg.path +
+      "/scoreboard?dates=" + etDate();
+    get(url, function (err, d) {
+      var box = document.getElementById(lg.id).getElementsByClassName("games")[0];
+      if (err || !d.events) { box.innerHTML = '<div class="none">No data</div>'; return; }
+      if (!d.events.length) { box.innerHTML = '<div class="none">No games today</div>'; return; }
+      var rows = [], i, e, c, home, away, st, live, mn;
+      for (i = 0; i < d.events.length; i++) {
+        e = d.events[i]; c = e.competitions[0];
+        home = c.competitors[0]; away = c.competitors[1];
+        st = e.status.type;
+        live = st.state === "in";
+        mn = MN[home.team.abbreviation] || MN[away.team.abbreviation];
+        var score = "";
+        if (st.state !== "pre") {
+          score = " " + away.score + " @ " + home.team.abbreviation + " " + home.score;
+          score = away.team.abbreviation + score;
+        } else {
+          score = away.team.abbreviation + " @ " + home.team.abbreviation;
+        }
+        rows.push({
+          rank: live ? 0 : (st.state === "pre" ? 1 : 2),
+          html: '<div class="game' + (live ? " live" : "") + (mn ? " mn" : "") +
+            '"><div class="teams">' + esc(score) + '</div><div class="status">' +
+            esc(st.shortDetail) + "</div></div>"
+        });
+      }
+      rows.sort(function (a, b) { return a.rank - b.rank; });
+      var html = "";
+      for (i = 0; i < rows.length && i < 12; i++) html += rows[i].html;
+      box.innerHTML = html;
+      stamp();
+    });
+  }
+  function loadScores() { for (var i = 0; i < LEAGUES.length; i++) loadLeague(LEAGUES[i]); }
+  function loadAll() { loadWeather(); loadStocks(); loadScores(); }
+
+  tickClock();
+  loadAll();
+  setInterval(tickClock, 10000);
+  setInterval(loadScores, 60000);
+  setInterval(function () { loadWeather(); loadStocks(); }, 600000);
+  document.body.onclick = loadAll;
+})();
+</script>
+</body>
+</html>
