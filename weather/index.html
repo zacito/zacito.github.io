@@ -401,6 +401,7 @@
   }
 
   function loadWeather() {
+    if (window.__WX__) { renderWeather(window.__WX__); return; }
     var url = "https://mankato-weather.y8j3k9.workers.dev/?_=" + new Date().getTime();
 
     jsonp(url, function (data) {
@@ -421,8 +422,14 @@
   }
 
   function loadAlerts() {
+    if (window.__ALERTS__) { renderAlerts(window.__ALERTS__); return; }
     var url = "https://mankato-weather.y8j3k9.workers.dev/alerts?_=" + new Date().getTime();
-    jsonp(url, function (data) {
+    jsonp(url, renderAlerts, function () {
+      /* Keep the last alert state if NWS cannot be reached. */
+    });
+  }
+
+  function renderAlerts(data) {
       var alertBox = el("alert");
       var features = data.features || [];
       if (features.length && features[0].properties && features[0].properties.event) {
@@ -434,9 +441,6 @@
         alertBox.style.display = "none";
         document.body.className = document.body.className.replace(" has-alert", "").replace("has-alert", "");
       }
-    }, function () {
-      /* Keep the last alert state if NWS cannot be reached. */
-    });
   }
 
   function refreshAll() {
