@@ -302,6 +302,83 @@
     xhr.send(null);
   }
 
+
+  function nwsIcon(text, isDay) {
+    var t = (text || "").toLowerCase();
+    if (t.indexOf("thunder") >= 0) return "⚡";
+    if (t.indexOf("snow") >= 0 || t.indexOf("flurr") >= 0) return "❄";
+    if (t.indexOf("rain") >= 0 || t.indexOf("shower") >= 0 || t.indexOf("drizzle") >= 0) return "☂";
+    if (t.indexOf("fog") >= 0) return "☁";
+    if (t.indexOf("cloud") >= 0 || t.indexOf("overcast") >= 0) return "☁";
+    if (t.indexOf("sunny") >= 0 || t.indexOf("clear") >= 0) return isDay ? "☀" : "☾";
+    return "⛅";
+  }
+
+  function shortCondition(text) {
+    var t = (text || "Weather").split(" then ")[0];
+    if (t.length > 22) t = t.substring(0, 22);
+    return t;
+  }
+
+  function renderNws(hourly, daily) {
+    var now = hourly.properties.periods[0];
+    var periods = daily.properties.periods;
+    var days = [];
+    var byDate = {};
+    var i, period, dateKey, day;
+    for (i = 0; i < periods.length; i++) {
+      period = periods[i];
+      dateKey = period.startTime.substring(0, 10);
+      if (!byDate[dateKey]) {
+        byDate[dateKey] = { date: dateKey, high: null, low: null, text: "", precip: null };
+        days.push(byDate[dateKey]);
+      }
+      day = byDate[dateKey];
+      if (period.isDaytime) { day.high = period.temperature; day.text = period.shortForecast; }
+      else { day.low = period.temperature; if (!day.text) day.text = period.shortForecast; }
+      if (period.probabilityOfPrecipitation && period.probabilityOfPrecipitation.value !== null) {
+        if (day.precip === null || period.probabilityOfPrecipitation.value > day.precip) day.precip = period.probabilityOfPrecipitation.value;
+      }
+    }
+    if (days.length && days[0].high === null) days[0].high = now.temperature;
+
+    document.body.className = (now.isDaytime ? "" : "night") + (el("alert").style.display === "block" ? " has-alert" : "");
+    el("loading").style.display = "none";
+    el("icon").innerHTML = nwsIcon(now.shortForecast, now.isDaytime);
+    el("temp").innerHTML = round(now.temperature) + "°";
+    el("condition").innerHTML = shortCondition(now.shortForecast);
+    el("feels").innerHTML = round(now.temperature) + "°";
+    el("highlow").innerHTML = (days[0].high === null ? "--" : round(days[0].high)) + "° / " + (days[0].low === null ? "--" : round(days[0].low)) + "°";
+    el("precip").innerHTML = (now.probabilityOfPrecipitation && now.probabilityOfPrecipitation.value !== null ? round(now.probabilityOfPrecipitation.value) : "--") + "%";
+    el("wind").innerHTML = now.windDirection + " " + now.windSpeed;
+    el("humidity").innerHTML = (now.relativeHumidity && now.relativeHumidity.value !== null ? round(now.relativeHumidity.value) : "--") + "%";
+    el("sunset").innerHTML = "--:--";
+
+    for (i = 0; i < 5; i++) {
+      day = days[i] || { date: "", high: null, low: null, text: "Weather", precip: null };
+      el("forecast-row").cells[i].innerHTML =
+        '<div class="day">' + (day.date ? dayName(day.date, i) : "--") + '</div>' +
+        '<div class="day-icon">' + nwsIcon(day.text, true) + '</div>' +
+        '<div class="day-condition">' + shortCondition(day.text) + '</div>' +
+        '<div class="day-temps">' + (day.high === null ? "--" : round(day.high)) + '° / ' + (day.low === null ? "--" : round(day.low)) + '°</div>' +
+        '<div class="day-precip">' + (day.precip === null ? "--" : round(day.precip)) + '% precip</div>';
+    }
+
+    lastGood = new Date().getTime();
+    el("status").innerHTML = "Updated " + formatClock(new Date()) + " (NWS)";
+    el("credit").innerHTML = "Weather: NWS backup · Alerts: NWS";
+  }
+
+  function loadNwsFallback(onFailure) {
+    var base = "https://api.weather.gov/gridpoints/MPX/84,34/forecast";
+    requestJson(base + "/hourly?_=" + new Date().getTime(), function (hourly) {
+      requestJson(base + "?_=" + new Date().getTime(), function (daily) {
+        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+        renderNws(hourly, daily);
+      }, onFailure);
+    }, onFailure);
+  }
+
   function loadWeather() {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
       "&longitude=" + LON +
@@ -314,6 +391,7 @@
       if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
       renderWeather(data);
     }, function () {
+      loadNwsFallback(function () {
       if (!lastGood) {
         el("loading").innerHTML = "Weather unavailable<br>Retrying…";
       } else {
@@ -322,6 +400,7 @@
       if (!retryTimer) {
         retryTimer = setTimeout(function () { retryTimer = null; loadWeather(); }, 60000);
       }
+      });
     });
   }
 
