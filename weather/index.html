@@ -379,10 +379,31 @@
     }, onFailure);
   }
 
+
+  var jsonpCount = 0;
+  function jsonp(url, success, failure) {
+    var name = "__wxcb" + (++jsonpCount);
+    var script = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function () { finish(false); }, 15000);
+    function finish(ok, data) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+      if (ok) success(data); else failure("network");
+    }
+    window[name] = function (data) { finish(true, data); };
+    script.onerror = function () { finish(false); };
+    script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  }
+
   function loadWeather() {
     var url = "https://mankato-weather.y8j3k9.workers.dev/?_=" + new Date().getTime();
 
-    requestJson(url, function (data) {
+    jsonp(url, function (data) {
       if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
       renderWeather(data);
     }, function () {
@@ -401,7 +422,7 @@
 
   function loadAlerts() {
     var url = "https://mankato-weather.y8j3k9.workers.dev/alerts?_=" + new Date().getTime();
-    requestJson(url, function (data) {
+    jsonp(url, function (data) {
       var alertBox = el("alert");
       var features = data.features || [];
       if (features.length && features[0].properties && features[0].properties.event) {
