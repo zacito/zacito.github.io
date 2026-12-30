@@ -292,13 +292,13 @@
       if (xhr.readyState !== 4) return;
       if (xhr.status >= 200 && xhr.status < 300) {
         try { success(JSON.parse(xhr.responseText)); }
-        catch (e) { failure(); }
+        catch (e) { failure("parse"); }
       } else {
-        failure();
+        failure(xhr.status);
       }
     };
-    xhr.ontimeout = failure;
-    xhr.onerror = failure;
+    xhr.ontimeout = function () { failure("timeout"); };
+    xhr.onerror = function () { failure("network"); };
     xhr.send(null);
   }
 
@@ -386,9 +386,9 @@
       if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
       renderWeather(data);
     }, function () {
-      loadNwsFallback(function () {
+      loadNwsFallback(function (err) {
       if (!lastGood) {
-        el("loading").innerHTML = "Weather unavailable<br>Retrying…";
+        el("loading").innerHTML = "Weather unavailable (" + err + ")<br>Retrying…";
       } else {
         el("status").innerHTML = "Connection issue — showing last update";
       }
